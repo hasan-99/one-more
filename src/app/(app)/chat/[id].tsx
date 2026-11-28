@@ -168,8 +168,20 @@ export default function MatchChatScreen() {
       setInput('');
       showToast(copy.chatSentToast, 'success');
       await refreshMessages();
-    } catch {
-      showToast(copy.chatSendError, 'error');
+    } catch (error) {
+      const errorMessage =
+        typeof error === 'object' &&
+        error !== null &&
+        'message' in error &&
+        typeof error.message === 'string'
+          ? error.message
+          : '';
+      showToast(
+        errorMessage === 'objectionable_message_content'
+          ? copy.chatMessageRejected
+          : copy.chatSendError,
+        'error',
+      );
     } finally {
       setSending(false);
     }

@@ -69,3 +69,12 @@ export async function signOut() {
   await clearLocalUserData();
   return result;
 }
+
+/** Clears this device's stored session even if the account was deleted remotely. */
+export async function signOutLocally(): Promise<void> {
+  const client = getSupabaseClient();
+  const { error } = await client.auth.signOut({ scope: 'local' });
+  const { data, error: sessionError } = await client.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (data.session) throw error ?? new Error('local_sign_out_failed');
+}

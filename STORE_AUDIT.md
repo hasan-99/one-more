@@ -1,5 +1,7 @@
 # STORE_AUDIT.md — Phase 1 (audit only, no code changed)
 
+> Historical snapshot from 2026-11-16; use [`docs/store/IOS_SUBMISSION_CHECKLIST.md`](docs/store/IOS_SUBMISSION_CHECKLIST.md) for current status. Since this snapshot, the owner confirmed publisher name/address and monitored support email, configured production EAS variables, deployed the bilingual public pages to GitHub Pages, and applied the chat safety/report-review migrations to production. Apple signing, moderator assignment, real reviewer accounts, production deletion test, TestFlight and real-device validation remain open.
+
 Date: 2026-11-16 · App: ONE MORE · Expo SDK 58.0.25 · React Native 0.88.1 · React 19.3.0 · Supabase backend
 Basis: repository read (package.json, app.json, eas.json, all plugins, src/), the earlier audit `docs/reports/store-compliance-2026-11.md`, `expo prebuild` results recorded in `docs/IMPLEMENTATION_LOG.md`, and commands run today.
 

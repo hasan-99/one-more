@@ -1,6 +1,6 @@
 # Store listing drafts
 
-All claims below are true of the current build (no payments, ads, subscriptions, player ratings or 7v7 formats). Replace `<your-domain>` and the support address with real values before submitting.
+All claims below are true of the current build (no payments, ads, subscriptions, player ratings or 7v7 formats). Replace the production-domain placeholder with the real HTTPS domain before submitting.
 
 ## Identity
 
@@ -38,12 +38,11 @@ ONE MORE does not book pitches or take payments: game fees are agreed between pl
 
 ## URLs (all must be public HTTPS)
 
-Privacy `/privacy` · Terms `/terms` · Support `/support` · Account deletion `/delete-account` · Licences `/licenses` · Marketing/support URL: the site root.
+Privacy: `https://hasan-99.github.io/one-more/privacy/` · Support: `https://hasan-99.github.io/one-more/support/` · Account deletion: `https://hasan-99.github.io/one-more/delete-account/` · Terms: `https://hasan-99.github.io/one-more/terms/` · Licences: `https://hasan-99.github.io/one-more/licenses/` · Marketing URL: optional. Direct pages were deployed and checked over HTTPS without sign-in and after refresh.
 
 ## Age rating
 
-- Apple questionnaire: User-generated content / unrestricted web access: **No web browsing**; chat between users: **Yes** (moderated, report and block); no violence, sexual content, gambling, alcohol, medical or horror. Expected rating: **12+**. App Store requires UGC apps to provide filtering, reporting, blocking and contact info (all present).
-- Google IARC questionnaire: user interaction: **Yes (users can communicate)**; shares location: **No**; digital purchases: **No**. Expected: **Teen / PEGI 12**. Target audience age group: 16+.
+- Apple questionnaire: User-Generated Content **Yes**; Messaging and Chat **Yes**; Shared Location **Yes** (user-entered approximate play area and match venue are shared); Social Media **Yes** (Explore is a discovery feed of user-created games that players can act on by requesting to join; Apple defines the capability as interaction with UGC through a feed or similar discovery method); Social Media disabled under 13 **No** (there is no age-assurance gate); Dating and Relationships **No**; Unrestricted Web Access **No**; Advertising **No**; all other mature content categories **None**, except profanity/crude humor **Infrequent** because the server filter is a starter blocklist, not a guarantee of zero exposure. Apply an age-rating override of at least **16+** to match the published minimum age. Apple calculates region-specific ratings from the submitted answers. Google/IARC rating is separate.
 
 ## Assets (what must still be produced)
 

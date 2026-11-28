@@ -4,22 +4,22 @@ export type LegalKind = 'privacy' | 'terms' | 'support' | 'deletion' | 'licenses
 export type LegalSection = { heading: string; paragraphs: string[] };
 export type LegalDoc = { title: string; intro: string; sections: LegalSection[] };
 
-// `{email}` is replaced by the configured support mailbox (see contact.ts); `{developer}` by the publisher name.
+// `{email}`, `{developer}`, and `{address}` are filled from release configuration.
 export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
   privacy: {
     en: {
       title: 'Privacy Policy',
       intro:
-        'ONE MORE helps football players in Cyprus find games, join teams and take on other teams. This policy explains what we collect, why, who receives it and how you control it. Publisher: {developer}.',
+        'ONE MORE helps football players in Cyprus find games, join teams and take on other teams. This policy explains what we collect, why, who receives it and how you control it. Publisher: {developer}, {address}.',
       sections: [
         {
           heading: 'What we collect',
           paragraphs: [
             'Account: your email address and password. The password is stored only as a salted hash by our authentication provider; we cannot read it.',
-            'Profile you give us: display name, a private phone number (visible only to you), city and area, preferred position, skill level, strong foot, shirt number, preferred game formats and available days, language and notification choices.',
+            'Profile you give us: display name, a private phone number (visible only to you), city and area you choose as your play area, preferred position, skill level, strong foot, shirt number, preferred game formats and available days, language and notification choices. City and area are approximate location information and can be shown to other players to help organise games; the app does not read GPS or device location.',
             'Activity you create: games you organise or ask to join, waitlist entries, team memberships and invitations, team challenges, chat messages in games you play in, reports you send, players you block, and in-app notifications.',
-            'Technical data: our providers log your IP address and request details for security and to run the service. Your sign-in session is kept in secure storage on your device (in the browser on the web).',
-            'We do not collect your precise location, contacts, camera, microphone, health data or advertising identifier. We use no analytics, advertising or tracking SDKs and do not track you across other apps or websites.',
+            'Technical data: Supabase API and database logs include IP and request details; the documented retention for these project logs on our Free plan is one day. Supabase Auth also stores IP information for some audit and session records; their retention follows those records and has not been separately confirmed. Expo Updates requests include a random installation identifier, IP address, app version and platform; failed-update launch error text is retained for three days, while a numeric retention period for other request records is not documented. We do not use IP addresses to determine your location. Your sign-in session is encrypted on your device (in the browser on the web).',
+            'We do not collect your precise location, contacts, camera, microphone, health data or advertising identifier. The app has no analytics or advertising SDK. Expo Updates uses its random request identifier for update usage counts and rollouts; we do not use it for advertising or to track you across other apps or websites.',
           ],
         },
         {
@@ -33,7 +33,7 @@ export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
           heading: 'Who receives it',
           paragraphs: [
             'Other players see only what is needed to play together: your display name, position, skill level, shirt number, team and your messages in a game chat. Your email and phone number are never shown to other players.',
-            'Service providers acting for us: Supabase (database, authentication, serverless functions), Resend (sending notification and account emails), Expo / EAS (hosting the web app and delivering app updates; update requests include your IP address and app version). They may process data outside the EU/EEA under standard contractual clauses.',
+            'Service providers acting for us: Supabase (database, authentication, serverless functions and infrastructure logs), Resend (sending notification and account emails), Expo / EAS (hosting the web app and delivering app updates; update requests include a random installation identifier, IP address, app version and platform). Supabase documents one-day retention for API/database project logs on our Free plan; Auth audit/session record retention has not been separately confirmed. Expo documents three-day retention for failed-update launch error text; retention for other Expo Update request records is not specified in its documentation. They may process data outside the EU/EEA under standard contractual clauses.',
             'We do not sell your data and do not share it for advertising.',
           ],
         },
@@ -65,7 +65,7 @@ export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
         {
           heading: 'Changes and contact',
           paragraphs: [
-            'We will update this page and its date when our practices change, and tell you in the app for important changes. Contact: {developer}, {email}.',
+            'We will update this page and its date when our practices change, and tell you in the app for important changes. Contact: {developer}, {address}, {email}.',
           ],
         },
       ],
@@ -73,16 +73,16 @@ export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
     el: {
       title: 'Πολιτική Απορρήτου',
       intro:
-        'Το ONE MORE βοηθά ποδοσφαιριστές στην Κύπρο να βρουν αγώνες, να μπουν σε ομάδες και να προκαλέσουν άλλες ομάδες. Εδώ εξηγούμε τι συλλέγουμε, γιατί, ποιος το λαμβάνει και πώς το ελέγχεις. Εκδότης: {developer}.',
+        'Το ONE MORE βοηθά ποδοσφαιριστές στην Κύπρο να βρουν αγώνες, να μπουν σε ομάδες και να προκαλέσουν άλλες ομάδες. Εδώ εξηγούμε τι συλλέγουμε, γιατί, ποιος το λαμβάνει και πώς το ελέγχεις. Εκδότης: {developer}, {address}.',
       sections: [
         {
           heading: 'Τι συλλέγουμε',
           paragraphs: [
             'Λογαριασμός: το email και ο κωδικός σου. Ο κωδικός αποθηκεύεται μόνο ως κρυπτογραφημένο hash από τον πάροχο ταυτοποίησης· δεν μπορούμε να τον διαβάσουμε.',
-            'Προφίλ που μας δίνεις: όνομα εμφάνισης, ιδιωτικό τηλέφωνο (ορατό μόνο σε εσένα), πόλη και περιοχή, θέση, επίπεδο, δυνατό πόδι, αριθμός φανέλας, προτιμώμενες μορφές αγώνα και διαθέσιμες μέρες, γλώσσα και επιλογές ειδοποιήσεων.',
+            'Προφίλ που μας δίνεις: όνομα εμφάνισης, ιδιωτικό τηλέφωνο (ορατό μόνο σε εσένα), πόλη και περιοχή που επιλέγεις ως περιοχή παιχνιδιού, θέση, επίπεδο, δυνατό πόδι, αριθμός φανέλας, προτιμώμενες μορφές αγώνα και διαθέσιμες μέρες, γλώσσα και επιλογές ειδοποιήσεων. Η πόλη και η περιοχή είναι κατά προσέγγιση στοιχεία τοποθεσίας και μπορούν να εμφανίζονται σε άλλους παίκτες για την οργάνωση αγώνων· η εφαρμογή δεν διαβάζει GPS ή τοποθεσία της συσκευής.',
             'Δραστηριότητα που δημιουργείς: αγώνες που διοργανώνεις ή ζητάς να παίξεις, λίστες αναμονής, συμμετοχή σε ομάδες και προσκλήσεις, προκλήσεις ομάδων, μηνύματα στη συνομιλία αγώνων όπου συμμετέχεις, αναφορές που στέλνεις, παίκτες που αποκλείεις και ειδοποιήσεις εντός εφαρμογής.',
-            'Τεχνικά δεδομένα: οι πάροχοί μας καταγράφουν τη διεύθυνση IP και στοιχεία αιτημάτων για ασφάλεια και λειτουργία. Η συνεδρία σου φυλάσσεται σε ασφαλή αποθήκευση στη συσκευή (στον περιηγητή στο web).',
-            'Δεν συλλέγουμε ακριβή τοποθεσία, επαφές, κάμερα, μικρόφωνο, δεδομένα υγείας ή αναγνωριστικό διαφημίσεων. Δεν χρησιμοποιούμε analytics, διαφημίσεις ή εργαλεία παρακολούθησης και δεν σε παρακολουθούμε σε άλλες εφαρμογές ή ιστοσελίδες.',
+            'Τεχνικά δεδομένα: Τα αρχεία καταγραφής API και βάσης δεδομένων του Supabase περιλαμβάνουν IP και λεπτομέρειες αιτημάτων· η τεκμηριωμένη διατήρηση αυτών των αρχείων στο δωρεάν πρόγραμμα είναι μία ημέρα. Το Supabase Auth αποθηκεύει επίσης IP σε ορισμένες εγγραφές ελέγχου και συνεδρίας· η διατήρησή τους ακολουθεί αυτές τις εγγραφές και δεν έχει επιβεβαιωθεί χωριστά. Τα αιτήματα Expo Updates περιλαμβάνουν τυχαίο αναγνωριστικό εγκατάστασης, IP, έκδοση εφαρμογής και πλατφόρμα· το κείμενο σφάλματος αποτυχίας ενημέρωσης διατηρείται για τρεις ημέρες, ενώ η τεκμηρίωση δεν ορίζει αριθμητική περίοδο για άλλα αρχεία αιτημάτων. Δεν χρησιμοποιούμε IP για να προσδιορίζουμε την τοποθεσία σου. Η συνεδρία σου είναι κρυπτογραφημένη στη συσκευή (στον περιηγητή στο web).',
+            'Δεν συλλέγουμε ακριβή τοποθεσία, επαφές, κάμερα, μικρόφωνο, δεδομένα υγείας ή αναγνωριστικό διαφημίσεων. Η εφαρμογή δεν έχει analytics ή διαφημιστικό SDK. Το Expo Updates χρησιμοποιεί τυχαίο αναγνωριστικό αιτήματος για μετρήσεις και διάθεση ενημερώσεων· δεν το χρησιμοποιούμε για διαφήμιση ή για να σε παρακολουθούμε σε άλλες εφαρμογές ή ιστοσελίδες.',
           ],
         },
         {
@@ -96,7 +96,7 @@ export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
           heading: 'Ποιος τα λαμβάνει',
           paragraphs: [
             'Οι άλλοι παίκτες βλέπουν μόνο όσα χρειάζονται για να παίξετε μαζί: όνομα εμφάνισης, θέση, επίπεδο, αριθμό φανέλας, ομάδα και τα μηνύματά σου στη συνομιλία αγώνα. Το email και το τηλέφωνό σου δεν εμφανίζονται ποτέ σε άλλους παίκτες.',
-            'Πάροχοι που ενεργούν για λογαριασμό μας: Supabase (βάση δεδομένων, ταυτοποίηση, serverless λειτουργίες), Resend (αποστολή email ειδοποιήσεων και λογαριασμού), Expo / EAS (φιλοξενία web και παράδοση ενημερώσεων εφαρμογής· τα αιτήματα ενημέρωσης περιλαμβάνουν IP και έκδοση εφαρμογής). Μπορεί να επεξεργάζονται δεδομένα εκτός ΕΕ/ΕΟΧ με τυποποιημένες συμβατικές ρήτρες.',
+            'Πάροχοι που ενεργούν για λογαριασμό μας: Supabase (βάση δεδομένων, ταυτοποίηση, serverless λειτουργίες και αρχεία υποδομής), Resend (αποστολή email ειδοποιήσεων και λογαριασμού), Expo / EAS (φιλοξενία web και παράδοση ενημερώσεων· τα αιτήματα Expo Updates περιλαμβάνουν τυχαίο αναγνωριστικό εγκατάστασης, IP, έκδοση εφαρμογής και πλατφόρμα). Το Supabase τεκμηριώνει διατήρηση μίας ημέρας για αρχεία API/βάσης δεδομένων στο δωρεάν πρόγραμμά μας· η διατήρηση αρχείων ελέγχου/συνεδρίας Auth δεν έχει επιβεβαιωθεί χωριστά. Το Expo τεκμηριώνει διατήρηση τριών ημερών για το κείμενο σφάλματος αποτυχίας ενημέρωσης· δεν προσδιορίζει τη διατήρηση άλλων αρχείων αιτημάτων. Ενδέχεται να επεξεργάζονται δεδομένα εκτός ΕΕ/ΕΟΧ με τυποποιημένες συμβατικές ρήτρες.',
             'Δεν πουλάμε τα δεδομένα σου και δεν τα μοιραζόμαστε για διαφημίσεις.',
           ],
         },
@@ -156,7 +156,7 @@ export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
           heading: 'Community rules',
           paragraphs: [
             'Be respectful. Do not harass, threaten, discriminate, spam, impersonate others, post illegal, sexual, violent or hateful content, share other people’s private information, or misuse the service (including automated or excessive requests).',
-            'Chats and profiles are user-generated content. You can report any message and block any player. We review reports, may remove content, and may warn, suspend or delete accounts that break these rules. Organisers can remove messages in their games.',
+            'Chats and profiles are user-generated content. You can report any message and block any player. The match organiser can review reports about other participants’ messages and remove them. Reports about organisers, and all open reports, are available to designated ONE MORE safety moderators for review; moderators may remove a message or dismiss a report. To report a safety concern, email {email}.',
           ],
         },
         {
@@ -216,7 +216,7 @@ export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
           heading: 'Κανόνες κοινότητας',
           paragraphs: [
             'Να είσαι ευγενικός. Μην παρενοχλείς, απειλείς, κάνεις διακρίσεις, στέλνεις spam, υποδύεσαι άλλους, δημοσιεύεις παράνομο, σεξουαλικό, βίαιο ή μισαλλόδοξο περιεχόμενο, μοιράζεσαι ιδιωτικά στοιχεία άλλων ή καταχράσαι την υπηρεσία (και με αυτοματοποιημένα ή υπερβολικά αιτήματα).',
-            'Οι συνομιλίες και τα προφίλ είναι περιεχόμενο χρηστών. Μπορείς να αναφέρεις κάθε μήνυμα και να αποκλείσεις κάθε παίκτη. Εξετάζουμε τις αναφορές, μπορεί να αφαιρούμε περιεχόμενο και να προειδοποιούμε, αναστέλλουμε ή διαγράφουμε λογαριασμούς που παραβιάζουν τους κανόνες. Οι διοργανωτές μπορούν να αφαιρούν μηνύματα στους αγώνες τους.',
+            'Οι συνομιλίες και τα προφίλ είναι περιεχόμενο χρηστών. Μπορείς να αναφέρεις κάθε μήνυμα και να αποκλείσεις κάθε παίκτη. Στον αγώνα του, ο διοργανωτής μπορεί να δει τον αριθμό και τους λόγους των αναφορών και να αφαιρέσει αναφερόμενα μηνύματα. Οι αναφορές δεν αποστέλλονται προς το παρόν σε κεντρική ομάδα εποπτείας· για αναφορά διοργανωτή ή θέμα ασφάλειας, στείλε email στην υποστήριξη.',
           ],
         },
         {
@@ -261,8 +261,7 @@ export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
   support: {
     en: {
       title: 'Support',
-      intro:
-        'Need help with ONE MORE? Write to {email} and we will reply as soon as we can, normally within 3 working days.',
+      intro: 'Need help with ONE MORE? Email {email}.',
       sections: [
         {
           heading: 'Report a bug or ask for help',
@@ -273,7 +272,7 @@ export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
         {
           heading: 'Report abuse or objectionable content',
           paragraphs: [
-            'In a game chat, tap “Report message” under any message, or “Block player” to stop seeing their messages (manage blocked players in Settings). For anything else, or if you feel unsafe, email {email}. We review reports and act on illegal or abusive content and accounts.',
+            'In a game chat, tap “Report message” under any message, or “Block player” to stop seeing their messages (manage blocked players in Settings). The match organizer can review reports about other participants’ messages and remove them. Reports about organizers and all open reports are available to designated ONE MORE safety moderators. To raise a safety concern, email {email}.',
           ],
         },
         {
@@ -298,8 +297,7 @@ export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
     },
     el: {
       title: 'Υποστήριξη',
-      intro:
-        'Χρειάζεσαι βοήθεια με το ONE MORE; Γράψε στο {email} και θα απαντήσουμε το συντομότερο, συνήθως εντός 3 εργάσιμων ημερών.',
+      intro: 'Χρειάζεσαι βοήθεια με το ONE MORE; Στείλε email στο {email}.',
       sections: [
         {
           heading: 'Αναφορά σφάλματος ή αίτημα βοήθειας',
@@ -310,7 +308,7 @@ export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
         {
           heading: 'Αναφορά κατάχρησης ή απαράδεκτου περιεχομένου',
           paragraphs: [
-            'Στη συνομιλία αγώνα, πάτησε «Αναφορά μηνύματος» κάτω από κάθε μήνυμα ή «Αποκλεισμός παίκτη» για να μη βλέπεις τα μηνύματά του (διαχειρίσου τους αποκλεισμούς στις Ρυθμίσεις). Για οτιδήποτε άλλο, ή αν νιώθεις ανασφάλεια, στείλε email στο {email}. Εξετάζουμε τις αναφορές και ενεργούμε για παράνομο ή καταχρηστικό περιεχόμενο και λογαριασμούς.',
+            'Στη συνομιλία αγώνα, πάτησε «Αναφορά μηνύματος» κάτω από κάθε μήνυμα ή «Αποκλεισμός παίκτη» για να μη βλέπεις τα μηνύματά του (διαχειρίσου τους αποκλεισμούς στις Ρυθμίσεις). Ο διοργανωτής μπορεί να ελέγξει αναφορές για μηνύματα άλλων παικτών και να τα αφαιρέσει. Οι αναφορές για διοργανωτές και όλες οι ανοιχτές αναφορές είναι διαθέσιμες στους ορισμένους συντονιστές ασφάλειας του ONE MORE. Για θέμα ασφάλειας, στείλε email στο {email}.',
           ],
         },
         {

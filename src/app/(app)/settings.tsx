@@ -13,6 +13,7 @@ import {
   saveNotificationPreferences,
 } from '@/features/profile/profile-service';
 import {
+  canReviewChatReports,
   listBlockedUsers,
   unblockUser,
   type BlockedUser,
@@ -36,6 +37,7 @@ export default function SettingsScreen() {
   } | null>(null);
   const [saving, setSaving] = useState(false);
   const [blocked, setBlocked] = useState<BlockedUser[]>([]);
+  const [chatModerator, setChatModerator] = useState(false);
   const currentState = user?.id === notificationState?.userId ? notificationState : null;
   const loading = Boolean(user) && (!currentState || currentState.loading);
   const loadError = currentState?.error ?? false;
@@ -95,6 +97,13 @@ export default function SettingsScreen() {
   useEffect(() => {
     if (!user) return;
     let active = true;
+    void canReviewChatReports()
+      .then((allowed) => {
+        if (active) setChatModerator(allowed);
+      })
+      .catch(() => {
+        if (active) setChatModerator(false);
+      });
     void listBlockedUsers()
       .then((rows) => {
         if (active) setBlocked(rows);
@@ -200,6 +209,21 @@ export default function SettingsScreen() {
               </View>
             ))
           )}
+        </AppCard>
+      ) : null}
+      {user && chatModerator ? (
+        <AppCard>
+          <Text
+            accessibilityRole="header"
+            style={[styles.sectionTitle, { color: colors.textPrimary }]}
+          >
+            {copy.chatModerationTitle}
+          </Text>
+          <Text style={{ color: colors.textSecondary }}>{copy.chatModerationDescription}</Text>
+          <AuthButton
+            label={copy.chatModerationOpen}
+            onPress={() => router.push('/chat-moderation' as Href)}
+          />
         </AppCard>
       ) : null}
       {user && loaded && !loadError ? (

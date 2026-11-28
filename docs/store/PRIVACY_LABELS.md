@@ -8,17 +8,22 @@ Does the app collect data? **Yes.** Tracking: **No** (no "Data Used to Track You
 
 | Apple data type                                                                                                                   | Linked to user                                                               | Used for tracking | Purpose                                    |
 | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------- | ------------------------------------------ |
-| Contact Info → Email Address                                                                                                      | Yes                                                                          | No                | App Functionality                          |
-| Contact Info → Name (display name)                                                                                                | Yes                                                                          | No                | App Functionality                          |
-| Contact Info → Phone Number                                                                                                       | Yes                                                                          | No                | App Functionality (private contact detail) |
-| Identifiers → User ID                                                                                                             | Yes                                                                          | No                | App Functionality                          |
-| User Content → Other User Content (chat messages, team and game descriptions)                                                     | Yes                                                                          | No                | App Functionality                          |
-| Location                                                                                                                          | Not collected (the city/area is typed by the user, not read from the device) | –                 | –                                          |
-| Usage Data, Diagnostics, Purchases, Financial, Health, Contacts, Photos or Videos, Audio, Browsing/Search History, Sensitive Info | Not collected                                                                | –                 | –                                          |
+| Contact Info → Email Address | Yes | No | App Functionality |
+| Contact Info → Name (display name) | Yes | No | App Functionality |
+| Contact Info → Phone Number | Yes | No | App Functionality (private contact detail) |
+| Identifiers → User ID | Yes | No | App Functionality |
+| User Content → Emails or Text Messages (private game chat) | Yes | No | App Functionality |
+| User Content → Other User Content (profile, team, game and challenge text) | Yes | No | App Functionality |
+| Location → Coarse Location (user-entered city/area used as play area) | Yes | No | App Functionality |
+| Identifiers → Device ID (random Expo Updates client/install ID) | No | No | App Functionality, Analytics |
+| Diagnostics → Crash Data (failed-update launch error text sent by Expo Updates) | No | No | App Functionality |
+| Usage Data, Purchases, Financial, Health, Contacts, Photos or Videos, Audio, Browsing/Search History, Sensitive Info | Not collected by the app | – | – |
+
+**Provider confirmation pending:** Supabase infrastructure/Auth logs include IP fields. API/database project logs have documented one-day retention on the Free plan, but Auth audit/session record retention has not been separately confirmed. Expo Updates requests include IP and a random installation/client ID; Expo also receives failed-update launch error text. The IP-to-Apple-category mapping remains unconfirmed; the app does not use IP to determine location and does not read device GPS. Expo's public docs specify three-day retention for launch-error text but not for other Update request records. Confirm any needed declarations with providers before submission.
 
 The same collected types are embedded in the build through `ios.privacyManifests` in `app.json` (generated into `PrivacyInfo.xcprivacy`; verified with `expo prebuild`). Required-reason API declarations: UserDefaults (CA92.1), File timestamp (C617.1, 0A2A.1, 3B52.1), System boot time (35F9.1), Disk space (E174.1, 85F4.1), the set Expo and React Native modules use.
 
-Privacy Policy URL: `https://<your-domain>/privacy`. User Privacy Choices URL (optional): `https://<your-domain>/delete-account`.
+Privacy Policy URL: `https://hasan-99.github.io/one-more/privacy/` (verified public HTTPS). User Privacy Choices URL (optional): `https://hasan-99.github.io/one-more/delete-account/` (verified public HTTPS).
 
 Export compliance: `ITSAppUsesNonExemptEncryption = false` is set (the app uses only standard HTTPS).
 
@@ -28,7 +33,7 @@ Export compliance: `ITSAppUsesNonExemptEncryption = false` is set (the app uses 
 
 - Collects or shares data: **Collects, does not share** with third parties for their own use (service providers acting for us are not "sharing").
 - Data encrypted in transit: **Yes**. Users can request deletion: **Yes**.
-- Account creation methods: **Username/email and password**. Deletion URL: `https://<your-domain>/delete-account` (matches in-app deletion).
+- Account creation methods: **Email and password**. Deletion URL: `https://hasan-99.github.io/one-more/delete-account/` (verified public HTTPS).
 
 | Play category / type                                                                                                     | Collected | Shared | Optional | Purpose                               |
 | ------------------------------------------------------------------------------------------------------------------------ | --------- | ------ | -------- | ------------------------------------- |
@@ -42,9 +47,9 @@ Export compliance: `ITSAppUsesNonExemptEncryption = false` is set (the app uses 
 
 **Other App content declarations**
 
-- Privacy policy: `https://<your-domain>/privacy`.
+- Privacy policy: `https://hasan-99.github.io/one-more/privacy/`.
 - Ads: **No ads**. Government app: No. Financial features: None. Health: None.
-- User generated content: **Yes** (in-app report and block, moderation by organisers and support; see Terms).
+- User generated content: **Yes**. Users can report messages and block players. Organizers can review reports on other players and remove their messages. Designated safety moderators can review the central queue, including reports about organizers, then remove messages or dismiss reports. The queue requires a trusted Supabase `app_metadata.chat_moderator=true` account.
 - Target audience: **16 and over** (not designed for children; do not enrol in Families).
 - News app: No. COVID-19: No. Data deletion: URL above.
 - Permissions declarations: none needed (the build declares only INTERNET and VIBRATE).

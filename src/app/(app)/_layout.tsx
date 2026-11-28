@@ -9,8 +9,10 @@ import { AppShell } from '@/components/layout/AppShell';
 import { AuthButton, AuthPage } from '@/components/auth/AuthPage';
 import { translations } from '@/i18n';
 import { useAppPreferences } from '@/preferences/AppPreferencesProvider';
+import { signOutLocally } from '@/features/auth/auth-service';
 import { getProfileCompletion } from '@/features/profile/profile-service';
 import { withTimeout } from '@/lib/with-timeout';
+import { isMissingProfileRecordError } from '@/features/profile/profile-errors';
 
 export default function AppLayout() {
   const pathname = usePathname();
@@ -76,8 +78,17 @@ export default function AppLayout() {
         ).catch(() => undefined);
         if (active) setProfileStatus({ key: profileRequestKey, complete, error: false });
       })
-      .catch(() => {
-        if (active) setProfileStatus({ key: profileRequestKey, complete: null, error: true });
+      .catch(async (error: unknown) => {
+        if (!active) return;
+        if (isMissingProfileRecordError(error)) {
+          try {
+            await signOutLocally();
+          } catch {
+            if (active) setProfileStatus({ key: profileRequestKey, complete: null, error: true });
+          }
+          return;
+        }
+        setProfileStatus({ key: profileRequestKey, complete: null, error: true });
       });
     return () => {
       active = false;
@@ -101,6 +112,16 @@ export default function AppLayout() {
   const retryProfile = () => {
     if (!session) return;
     setRetryAttempt((attempt) => attempt + 1);
+  };
+
+  const leaveStaleSession = async () => {
+    try {
+      await signOutLocally();
+    } catch {
+      if (profileRequestKey) {
+        setProfileStatus({ key: profileRequestKey, complete: null, error: true });
+      }
+    }
   };
 
   // Keep <Slot /> mounted while a gate is shown: unmounting it mid-navigation
@@ -137,11 +158,17 @@ export default function AppLayout() {
     !(knownComplete?.userId === userId && knownComplete.complete)
   ) {
     gate = currentProfileStatus?.error ? (
-      <AuthPage title={copy.profileLoadError} description={copy.profileOnboardingDescription}>
-        <AuthButton label={copy.profileRetry} onPress={retryProfile} />
+      <AuthPage
+        title={copy.profileLoadError}
+        description={copy.profileOnboardingDescription}
+      >
+        <View style={styles.recoveryActions}>
+          <AuthButton label={copy.profileRetry} onPress={retryProfile} />
+          <AuthButton label={copy.authSignOut} onPress={() => void leaveStaleSession()} />
+        </View>
       </AuthPage>
     ) : (
-      // Waiting for the server: nothing for a moment, then the bouncing football.
+      // Returning users with a cached completed profile bypass this gate during verification.
       <WaitScreen label={copy.profileLoading} subtitle={copy.loaderSub} />
     );
   }
@@ -166,4 +193,5 @@ function completeKey(userId: string) {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   hidden: { display: 'none' },
+  recoveryActions: { gap: 12 },
 });

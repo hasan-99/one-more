@@ -1375,6 +1375,25 @@ export type Database = {
           report_count: number;
         }[];
       };
+      can_review_chat_reports: { Args: never; Returns: boolean };
+      get_chat_moderation_queue: {
+        Args: { p_limit?: number };
+        Returns: {
+          details: string | null;
+          match_id: string;
+          match_title: string;
+          message_author_name: string;
+          message_body: string;
+          message_id: string;
+          reason: string;
+          report_id: string;
+          reported_at: string;
+        }[];
+      };
+      review_chat_message_report: {
+        Args: { p_action: string; p_report_id: string };
+        Returns: undefined;
+      };
       get_match_chat_role: { Args: { p_match_id: string }; Returns: string };
       get_match_join_requests: {
         Args: { p_match_id: string };

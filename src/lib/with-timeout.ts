@@ -1,4 +1,4 @@
-/** Rejects if the promise has not settled in time, so a stalled request shows a retry. */
+/** Rejects if the promise has not settled in time, preserving provider error fields for callers. */
 export function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('timeout')), ms);
@@ -9,7 +9,7 @@ export function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
       },
       (error: unknown) => {
         clearTimeout(timer);
-        reject(error instanceof Error ? error : new Error(String(error)));
+        reject(error);
       },
     );
   });

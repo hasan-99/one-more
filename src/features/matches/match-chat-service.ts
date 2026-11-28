@@ -13,6 +13,21 @@ export type MatchChatMessage = {
 export type MatchChatPage = { messages: MatchChatMessage[]; hasMore: boolean };
 export type MatchChatRole = 'organizer' | 'player';
 export type MatchChatReportCount = { message_id: string; report_count: number; reasons: string[] };
+export type ChatModerationQueueItem = {
+  report_id: string;
+  match_id: string;
+  match_title: string;
+  message_id: string;
+  message_author_name: string;
+  message_body: string;
+  reason: 'spam' | 'harassment' | 'inappropriate';
+  details: string | null;
+  reported_at: string;
+};
+
+function isChatReportReason(reason: string): reason is ChatModerationQueueItem['reason'] {
+  return reason === 'spam' || reason === 'harassment' || reason === 'inappropriate';
+}
 
 const pageSize = 50;
 
@@ -75,6 +90,34 @@ export async function loadMatchChatReportCounts(matchId: string): Promise<MatchC
   });
   if (error) throw error;
   return data ?? [];
+}
+
+export async function canReviewChatReports(): Promise<boolean> {
+  const { data, error } = await getSupabaseClient().rpc('can_review_chat_reports');
+  if (error) throw error;
+  return data === true;
+}
+
+export async function loadChatModerationQueue(): Promise<ChatModerationQueueItem[]> {
+  const { data, error } = await getSupabaseClient().rpc('get_chat_moderation_queue', {
+    p_limit: 50,
+  });
+  if (error) throw error;
+  return (data ?? []).map((report) => {
+    if (!isChatReportReason(report.reason)) throw new Error('unknown_chat_report_reason');
+    return { ...report, reason: report.reason };
+  });
+}
+
+export async function reviewChatMessageReport(
+  reportId: string,
+  action: 'remove_message' | 'dismiss_report',
+): Promise<void> {
+  const { error } = await getSupabaseClient().rpc('review_chat_message_report', {
+    p_report_id: reportId,
+    p_action: action,
+  });
+  if (error) throw error;
 }
 
 export function subscribeToMatchMessages(

@@ -12,6 +12,48 @@
 - **Remaining issues:** Confirm on iPhone that the card and Continue button are fully visible on the first setup step.
 - **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
 
+### 2026-11-14 — Phase 17 Deleted-account session recovery
+
+- **Phase:** 17 — auth/session recovery; Phase 18 not started.
+- **Status:** PARTIAL — OTA published; physical-device confirmation pending.
+- **Summary:** Preserve Supabase profile-query error codes through the timeout wrapper. When the profile check returns `PGRST116` (the account's profile row was deleted), clear the stored session locally and route to sign-in. Keep a localized Sign out action on other profile-load errors so a stale session can be cleared without relying on global server sign-out.
+- **Changed files:** `src/app/(app)/_layout.tsx`, `src/features/auth/auth-service.ts`, `src/features/profile/profile-errors.ts`, `src/features/profile/profile-service.test.ts`, `e2e/phase-17-deleted-account-session.spec.ts`, and this log.
+- **Checks:** `npm run lint` PASS; `npm run typecheck` PASS; `npm run test:run` PASS (41 tests); `npm run build:web` PASS; `npx playwright test e2e/phase-17-deleted-account-session.spec.ts --project=mobile-chromium --workers=1` PASS (1/1); `git diff --check` PASS; EAS OTA on `preview` PASS, group `05c82b74-a292-4144-8836-6fc5028265ba`, iOS update `01a1dbe0-ab01-738b-9506-395d1411f3f9`, Android update `01a1dbe0-ab01-7ffa-a446-6b4da41e9f54`.
+- **Browser verification:** Mobile Chromium simulated a live signed-in session, missing profile (`PGRST116`), and rejected global logout; local sign-out returned to `/sign-in`. Physical iPhone not inspected.
+- **Security verification:** No database, RLS, secrets, or Supabase Auth settings changed. Local logout clears this device's session; server-side session invalidation is not relied on for a deleted account.
+- **Remaining issues:** Confirm the fix on the iPhone. The EAS update was generated from local uncommitted changes; the fix has not been pushed to GitHub `main`.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-14 — Publish latest main to Expo preview
+
+- **Phase:** 17 — preview delivery; Phase 18 not started.
+- **Status:** PARTIAL — OTA verified on EAS; physical iPhone confirmation pending.
+- **Summary:** Fast-forwarded local `main` from `c3c14b2` to `bf6020b`, preserving the local stale-session recovery fix. Published the latest main onboarding/player-card work together with the session recovery change to the Expo `preview` branch.
+- **Changed files:** Pulled from main: `src/features/profile/PlayerOnboarding.tsx`, `src/features/profile/PlayerCardShareModal.tsx`, onboarding screenshots; local recovery changes listed in the preceding entry.
+- **Checks:** `git pull --ff-only origin main` PASS; lint PASS; typecheck PASS; unit tests PASS (41); deleted-profile session recovery E2E on mobile Chromium PASS (1/1); EAS OTA PASS, group `b2c522cd-f3a4-4310-8954-5d1dc8b3529c`, iOS update `01a1dbf7-bac5-7e89-9f87-32fc40b7344b`, Android update `01a1dbf7-bac5-723e-ad75-d23c4328685e`; `eas update:list --branch preview --limit 1` confirmed the group as latest.
+- **Browser verification:** Mobile Chromium recovery flow passed; physical iPhone not inspected.
+- **Security verification:** No database, RLS, secrets, or Supabase Auth settings changed.
+- **Remaining issues:** Reopen ONE MORE in Expo Go and verify the update on the iPhone. Local recovery changes remain uncommitted and are not on GitHub `main`.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-14 — Republish latest main to Expo preview
+
+- **Phase:** 17 — preview delivery; Phase 18 not started.
+- **Status:** PARTIAL — EAS confirms publication; iPhone verification pending.
+- **Summary:** Fast-forwarded `main` from `bf6020b` to `bafc12b` and republished its iOS onboarding card-height fix to Expo `preview`, together with the local deleted-account session recovery.
+- **Checks:** `git pull --ff-only origin main` PASS; lint PASS; typecheck PASS; unit tests PASS (41); EAS OTA PASS, group `b09bcff5-6de0-4e3b-9291-29a39bc694a6`, iOS update `01a1dc01-1351-76a9-b2b2-0020eb5df621`, Android update `01a1dc01-1351-7e8b-b704-a3a02e3c56bb`; `eas update:list --branch preview --limit 1` confirmed the group as latest.
+- **Remaining issues:** Reopen ONE MORE in Expo Go and verify on iPhone. The session recovery changes remain uncommitted and are not on GitHub `main`.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-14 — Republish latest main to Expo preview (32fee91)
+
+- **Phase:** 17 — preview delivery; Phase 18 not started.
+- **Status:** PARTIAL — OTA confirmed on EAS; iPhone check pending.
+- **Summary:** Fast-forwarded local `main` to `32fee91` and published the latest onboarding updates plus local stale-session recovery to Expo `preview`.
+- **Checks:** lint PASS; typecheck PASS; unit tests PASS (41); deleted-profile recovery E2E on mobile Chromium PASS (1/1); EAS OTA PASS, group `1279f520-d073-43a5-b375-c6be2bb97a76`, iOS update `01a1dc09-d504-7d26-bbc9-214f06493e03`, Android update `01a1dc09-d504-7d0d-bc84-52e0534c7213`; `eas update:list --branch preview --limit 1` confirms latest.
+- **Remaining issues:** Verify on iPhone. Session recovery fix remains local and uncommitted, not on GitHub `main`.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
 ### 2026-11-14 — Phase 17 Slightly round the onboarding player card
 
 - **Phase:** 17 — onboarding layout; Phase 18 not started.
@@ -1906,3 +1948,344 @@
 - **Change:** shorter row hints so nothing wraps awkwardly at 360 px: reminders hint ("Before each game" / "Πριν από κάθε αγώνα"), Greek reminders title ("Υπενθυμίσεις"), Greek terms hint, Greek deletion card title ("Διαγραφή λογαριασμού"), confirm buttons ("Confirm deletion" / "Επιβεβαίωση διαγραφής"). Looked at screenshots of Profile and the deletion page in EN + EL, dark + light, 360 px.
 - **Checks:** tsc PASS, eslint PASS, vitest 65 PASS, build:web PASS. Full Playwright (all projects): 166 passed, 18 skipped, 26 failed. The failures are guest/public pages (discovery, challenges directory, reminders, phase-14/15/16 landing and auth) that need Supabase, which this sandbox blocks. The same 9 specs checked on mobile also fail on the previous commit (445d69f), so they are not caused by these changes. Account/profile/deletion/Greek-button specs pass.
 - **Not verified:** real device. Test screenshots from the failing run were not committed.
+### 2026-11-15 — Phase 17 Latest main sync and Expo preview OTA
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; physical iPhone review pending.
+- **Summary:** Fast-forwarded local `main` to remote commit `33d213ce71433a4956b0d2711c276d990d66bede` (`Keep the logo and Edit clear of the status bar on profile and top bars`). Preserved and reapplied the existing uncommitted deleted-profile session recovery work. Published the app to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `0501bcd4-6ff7-4d2a-82ba-0773e8fe0017` (iOS `01a1dc1d-4aef-7e0b-ac3e-b4985b698ca1`; Android `01a1dc1d-4aef-7ec1-a289-74a6f95a1fed`).
+- **Checks:** `npm run lint` — PASS (exit 0); `npm run typecheck` — PASS (exit 0); `npm run test:run` — PASS (13 files, 41 tests; exit 0); `npm run build:web` — PASS (exit 0); EAS OTA export/upload/publish — PASS (exit 0); `npx eas-cli update:list --branch preview --limit 1` — PASS, confirms the new iOS + Android group and `exposdk:58.0.0`; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish-only task. User should fully close and reopen ONE MORE in Expo Go to load the update.
+- **Security verification:** No Supabase schema, RLS, secrets or auth settings changed. The OTA was built from `main` plus the preserved local session-recovery changes; those local changes are not committed or pushed to GitHub.
+- **Remaining issues:** Physical-device confirmation pending. Local session-recovery changes remain uncommitted.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-15 — Phase 17 Latest main sync and Expo preview OTA (repeat)
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; physical iPhone review pending.
+- **Summary:** Fast-forwarded local `main` to remote commit `65209ef403ed6b99f7311f2868028dbd391354eb` (`Make the captain challenge banner and challenge buttons more competitive`). Preserved the existing local deleted-profile session recovery changes. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `67501003-f41e-4eec-a47d-d9c54f874c25` (iOS `01a1dc30-92c6-74b9-b643-077665829603`; Android `01a1dc30-92c6-71f2-818f-6d1e0043f5bc`).
+- **Checks:** `npm run lint` — PASS (exit 0); `npm run typecheck` — PASS (exit 0); `npm run test:run` — PASS (13 files, 41 tests; exit 0); EAS OTA export/upload/publish — PASS (exit 0); `npx eas-cli update:list --branch preview --limit 1` — PASS, confirms iOS + Android group at `exposdk:58.0.0`; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish-only task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No Supabase schema, RLS, secrets or auth settings changed. OTA includes remote `main` plus the preserved local session-recovery changes; local changes remain uncommitted and are not pushed to GitHub.
+- **Remaining issues:** Physical iPhone confirmation pending.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-15 — Phase 17 Latest main sync and Expo preview OTA (repeat)
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; typecheck has an upstream E2E typing error; physical iPhone review pending.
+- **Summary:** Fast-forwarded local `main` to `e3869622bb200ffe57a4df8c113c73a931009f9d` (`Stop option taps from replaying step animations; shorten the empty teams text`). Preserved local deleted-profile session recovery changes. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `a57390a5-edd9-4bc4-adc1-0e42ac54bec6` (iOS `01a1dc39-d90a-73cc-9f1a-cd35864844cc`; Android `01a1dc39-d90a-778d-bdcc-520c5bf0ed0f`).
+- **Checks:** `npm run lint` — PASS (exit 0); `npm run test:run` — PASS (13 files, 41 tests; exit 0); `npm run typecheck` — FAIL (remote E2E test `e2e/phase-17-create-team.spec.ts:159`: `SVGElement` is not assignable to `HTMLElement`); EAS OTA export/upload/publish — PASS (exit 0); `npx eas-cli update:list --branch preview --limit 1` — PASS, confirms iOS + Android group at `exposdk:58.0.0`; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish-only task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No Supabase schema, RLS, secrets or auth settings changed. OTA includes remote `main` plus the preserved local session-recovery changes; local changes remain uncommitted and are not pushed to GitHub.
+- **Remaining issues:** Upstream E2E TypeScript error remains; physical iPhone confirmation pending.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-15 — Phase 17 Latest main sync, team crest migration and Expo OTA
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — migration and OTA applied; physical iPhone review pending.
+- **Summary:** Fast-forwarded local `main` to `d54e1f0b75021135dfd63a54125022f807945933` (`Replace the crest flip with a small in-place pop on each choice`). Applied `20261114200000_team_crest_emblem.sql` to Supabase ONE MORE (`ejlyaerurkjgsylrsthl`); Supabase recorded migration `20261114225117 team_crest_emblem`. Verification confirmed the `crest_emblem` column and 9-argument RPC exist, anonymous execute is false and authenticated execute is true. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `db8b508f-d7a3-4974-98a6-3d21d41b0dcb` (iOS `01a1dc43-eab6-70da-b756-28714e1baca1`; Android `01a1dc43-eab6-7ed8-a512-96c893999c23`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (13 files, 41 tests); EAS OTA export/upload/publish — PASS; `npx eas-cli update:list --branch preview --limit 1` — PASS; Supabase migration and schema/execute-privilege query — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No secrets changed. RPC execution remains unavailable to `anon` and enabled for `authenticated`. No RLS policies changed.
+- **Remaining issues:** Physical iPhone review pending; local deleted-profile session recovery remains uncommitted and was included in the OTA.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-15 — Phase 17 Latest main sync and Expo preview OTA (repeat)
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; physical iPhone review pending.
+- **Summary:** Fast-forwarded local `main` to `414be35351052225c8475b2fc88eb6ed933d37ea` (`Play the full crest flip only for the dice`). This commit adds no database migration; the preceding team crest migration is already applied on Supabase. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `56380174-fdd0-4882-9b67-adb35155bedf` (iOS `01a1dc4b-9360-7962-8525-05ae1222184e`; Android `01a1dc4b-9360-76fa-a773-2123fad757a5`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (13 files, 41 tests); EAS OTA export/upload/publish — PASS; `npx eas-cli update:list --branch preview --limit 1` — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No Supabase schema, RLS, secrets or auth settings changed during this sync. OTA includes `main` plus the preserved local session-recovery changes; local changes remain uncommitted and are not pushed to GitHub.
+- **Remaining issues:** Physical iPhone review pending.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-15 — Phase 17 Latest main sync and Expo preview OTA (repeat)
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; physical iPhone review pending.
+- **Summary:** Fast-forwarded local `main` to `22f15c1eb6c21394b01ecbbd168dae5d89a239c7` (`Crest step: remove the dice and quick looks, add a small style score, compact options`). No new migration file was introduced in this commit. Supabase migration history still includes `team_crest_emblem`, applied in the previous publish, and its `crest_emblem` schema/RPC checks passed. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `d051f232-f54b-4435-a378-4add40a81a3d` (iOS `01a1dc57-71bd-7734-a57d-f6bc3b28f644`; Android `01a1dc57-71bd-7d16-89c4-61a7e56f96b7`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (13 files, 41 tests); EAS OTA export/upload/publish — PASS; `npx eas-cli update:list --branch preview --limit 1` — PASS; remote Supabase migration history checked; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No Supabase schema, RLS, secrets or auth settings changed during this sync. OTA includes remote `main` plus the preserved local session-recovery changes; local changes remain uncommitted and are not pushed to GitHub.
+- **Remaining issues:** Physical iPhone review pending.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-15 — Phase 17 Latest main sync, team details migration and Expo OTA
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — migration and preview OTA applied; physical iPhone review pending.
+- **Summary:** Fast-forwarded local `main` to `8db600dc9abe544dd7c323f1f208c3da35c0b237` (`Redesign the team page with the crest, quick actions and a folded editor`). Applied `20261114210000_team_details_crest.sql` to Supabase ONE MORE (`ejlyaerurkjgsylrsthl`); recorded as `20261114232936 team_details_crest`. Verified `get_team_details(uuid)` exists and returns crest emblem; anon cannot execute, authenticated can. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `8bbcabca-b788-43e8-bdc5-b85d191008a1` (iOS `01a1dc66-d4a2-7401-a537-60b313f4f3eb`; Android `01a1dc66-d4a2-76a6-a976-d62566ed5f66`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (13 files, 41 tests); Supabase migration and RPC permission query — PASS; EAS OTA export/upload/publish — PASS; `npx eas-cli update:list --branch preview --limit 1` — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No secrets changed. RPC execution remains denied to `anon` and allowed for `authenticated`. No RLS policies changed.
+- **Remaining issues:** Physical iPhone review pending; local deleted-profile session recovery is still uncommitted and was included in the OTA.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-15 — Phase 17 Latest main sync, team lists migration and Expo OTA
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — migration and preview OTA applied; physical iPhone review pending.
+- **Summary:** Fast-forwarded local `main` to `96501d6c66398837a5d251777127139bdbd0cb5c` (`Short Create team label so the Greek Teams header fits at 360 px` plus latest team layout follow-up). Applied `20261114220000_team_lists_crest.sql` to Supabase ONE MORE (`ejlyaerurkjgsylrsthl`). Verified `list_team_directory()` and `get_my_teams()` return crest fields; directory is executable by anon/authenticated, while `get_my_teams()` is authenticated-only. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `10696957-6b03-4b3c-b85c-e5449f68a997` (iOS `01a1dc80-aa1c-733f-932d-ac1f18d63063`; Android `01a1dc80-aa1c-795c-92c2-fd988a0178af`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (13 files, 41 tests); Supabase migration and RPC privilege checks — PASS; EAS OTA export/upload/publish — PASS; `npx eas-cli update:list --branch preview --limit 1` — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No secrets changed. Team directory RPC is public; personal team list RPC is restricted to authenticated users. No RLS policies changed.
+- **Remaining issues:** Physical iPhone review pending; local deleted-profile session recovery remains uncommitted and was included in the OTA.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-15 — Phase 17 Latest main sync and Expo preview OTA (repeat)
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; physical iPhone review pending.
+- **Summary:** Fast-forwarded local `main` to `92b94f69bb3775379f0dd17563a8fffa8371954d` (`Create a game in five simple steps with a live ticket card`). No migration file was added in this update. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `a8909925-9c81-492d-a739-3eb2c9617915` (iOS `01a1ddfd-4dc4-7568-8126-ea96900ddf39`; Android `01a1ddfd-4dc4-7bda-abaf-56e22cafffe9`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (13 files, 41 tests); EAS OTA export/upload/publish — PASS; `npx eas-cli update:list --branch preview --limit 1` — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No Supabase schema, RLS, secrets or auth settings changed. OTA includes `main` plus the preserved local session-recovery changes; local changes remain uncommitted and are not pushed to GitHub.
+- **Remaining issues:** Physical iPhone review pending.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-15 — Phase 17 Latest main sync, published-game notifications migration and OTA
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — migration and preview OTA applied; physical iPhone review pending.
+- **Summary:** Fast-forwarded local `main` to `fac92b877c924f5f50814ad30aaa85eaddd29be0` (`Keep a published game published when its changes are saved`). Applied `20261115090000_match_published_notifications.sql` to Supabase ONE MORE (`ejlyaerurkjgsylrsthl`). Verified nullable inbox `outbox_id`, JSONB notification details, published-game trigger, and expected RPC/helper privileges. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `438c177a-b11f-4bf4-b38c-b6449cfa744e` (iOS `01a1de0c-e337-7b0c-9a06-212dadec9a39`; Android `01a1de0c-e337-70db-9607-0ea6e4d17a14`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (13 files, 41 tests); Supabase migration and privilege checks — PASS; EAS OTA export/upload/publish — PASS; `npx eas-cli update:list --branch preview --limit 1` — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No secrets changed. Private trigger helpers are not executable by authenticated clients; notification count is restricted to authenticated; no RLS policies changed.
+- **Remaining issues:** Physical iPhone review pending; local deleted-profile session recovery remains uncommitted and was included in the OTA.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-15 — Phase 17 Latest main sync and game detail Expo OTA
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; physical iPhone review pending.
+- **Summary:** Fast-forwarded local `main` to `cbc10ee289a88dad45982dafbe3c57da87b1735f` (`Redesign the game page with the ticket and players bar; pitch booking in create; hero on edit`). No new migration file was added in this commit. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `8442e122-86bf-4bce-9422-beb13bd008dc` (iOS `01a1de18-bce9-7287-b16e-a6467878dd8c`; Android `01a1de18-bce9-737c-b737-df0e051a8573`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (13 files, 41 tests); EAS OTA export/upload/publish — PASS; `npx eas-cli update:list --branch preview --limit 1` — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No Supabase schema, RLS, secrets or auth settings changed. OTA includes `main` plus the preserved local session-recovery changes; local changes remain uncommitted and are not pushed to GitHub.
+- **Remaining issues:** Physical iPhone review pending.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-15 — Phase 17 Latest main sync and game-edit OTA
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; physical iPhone review pending.
+- **Summary:** Fast-forwarded local `main` to `919360655c99111a642007a735b34fbb28992c8b` (`Edit game through the step wizard and add fixed action bar on game page`). No migration file was added in this update. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `8f157f29-e6be-4306-a2c6-78033eb4d16d` (iOS `01a1de33-cb76-7357-b4e6-c5e8835614e9`; Android `01a1de33-cb76-704b-93b6-818d8ed42fa3`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (13 files, 41 tests); EAS OTA export/upload/publish — PASS; `npx eas-cli update:list --branch preview --limit 1` — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No Supabase schema, RLS, secrets or auth settings changed. OTA includes `main` plus the preserved local session-recovery changes; local changes remain uncommitted and are not pushed to GitHub.
+- **Remaining issues:** Physical iPhone review pending.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-15 — Phase 17 Latest main sync and Explore scoreboard card OTA
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; physical iPhone review pending.
+- **Summary:** Fast-forwarded local `main` to `c7dca58c1f383a3a8d07545e770ebdc44a42a706` (`Redesign the Explore game card as a scoreboard with status stickers`). No migration file was added in this update. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `67138ab6-f071-42a0-86e7-308e0dc1656f` (iOS `01a1dffb-6e77-7d91-a1b7-1c49512b4787`; Android `01a1dffb-6e77-72f1-b838-77419c898055`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (13 files, 41 tests); EAS OTA export/upload/publish — PASS; `npx eas-cli update:list --branch preview --limit 1` — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No Supabase schema, RLS, secrets or auth settings changed. OTA includes `main` plus the preserved local session-recovery changes; local changes remain uncommitted and are not pushed to GitHub.
+- **Remaining issues:** Physical iPhone review pending.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-15 — Phase 17 Latest main sync and team challenge details OTA
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; physical iPhone review pending.
+- **Summary:** Fast-forwarded local `main` to `56a0f061b209ebad0818845a329ac15a2ecf6976` (`Redesign the challenge details page with stages, face-off card and one panel per step`). No migration file was added in this update. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `4384fb7d-1d0c-487b-bc75-3953efc7d918` (iOS `01a1e0a1-9017-7925-a268-ff65c54feec7`; Android `01a1e0a1-9017-7c8c-a9d6-423a1d01a598`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (14 files, 44 tests); EAS OTA export/upload/publish — PASS; `npx eas-cli update:list --branch preview --limit 1` — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No Supabase schema, RLS, secrets or auth settings changed. OTA includes `main` plus the preserved local session-recovery changes; local changes remain uncommitted and are not pushed to GitHub.
+- **Remaining issues:** Physical iPhone review pending.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-15 — Phase 17 Latest main sync, cross-city challenges migration and OTA
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — migration and preview OTA applied; physical iPhone review pending.
+- **Summary:** Fast-forwarded local `main` to `8683b0344773fa4307cf01c9c50dcd020f229988` (`Choose the city before the area when creating a challenge`). Applied `20261116090000_challenge_any_city.sql` to Supabase ONE MORE (`ejlyaerurkjgsylrsthl`). Verified create still validates the selected city/area and requires authentication; challenge requests no longer require the away team to share the challenge city. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `d6da089d-7af4-4997-b4cd-feaf5940c772` (iOS `01a1e0bb-6b35-79dc-8026-cda910926c65`; Android `01a1e0bb-6b35-7eee-9be2-4911107823d6`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (14 files, 44 tests); Supabase migration/function privilege checks — PASS; EAS OTA export/upload/publish — PASS; `npx eas-cli update:list --branch preview --limit 1` — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No secrets changed. Challenge creation is authenticated-only; no RLS policies changed.
+- **Remaining issues:** Physical iPhone review pending; local deleted-profile session recovery remains uncommitted and was included in the OTA.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-15 — Phase 17 Latest main sync and challenges header OTA
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; physical iPhone review pending.
+- **Summary:** Fast-forwarded local `main` to `04f2c9b461193b1ac867319828a890100636da66` (`Put back, title and add button in one row on the challenges page`). No migration file was added in this update; the cross-city challenge migration from the prior sync remains applied. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `bb6e46ad-4b31-4b2e-9d9e-ac5596aaa6a1` (iOS `01a1e0d0-25d9-7aab-8668-a9886667cb5e`; Android `01a1e0d0-25d9-712b-98b0-c6965c7dc27f`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (14 files, 44 tests); EAS OTA export/upload/publish — PASS; `npx eas-cli update:list --branch preview --limit 1` — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No Supabase schema, RLS, secrets or auth settings changed. OTA includes `main` plus the preserved local session-recovery changes; local changes remain uncommitted and are not pushed to GitHub.
+- **Remaining issues:** Physical iPhone review pending.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-16 — Phase 17 Latest main sync, security hardening migration and OTA
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — migration and preview OTA applied; physical device review pending.
+- **Summary:** Fast-forwarded local `main` to `cb29028fd437e966491d2f051b5d3c609d0e78c9` (`Security hardening: headers, password policy, rate limits, audit report`). Applied `20261117090000_security_hardening.sql` to Supabase ONE MORE (`ejlyaerurkjgsylrsthl`); Supabase records it as `20261116072458 security_hardening`. Verified eight insert-rate-limit triggers, the validated matches price constraint, and helper-function execute permissions. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `5bd06e35-43b3-4a29-8e7e-576e1791fc37` (iOS `01a1e341-537c-7c84-a198-b211b1261d69`; Android `01a1e341-537c-7952-b60f-9ead3f5b3ca4`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (14 files, 44 tests); Supabase migration/trigger/constraint/privilege verification — PASS; EAS OTA export/upload/publish — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** Migration hardens authenticated insert rates and match prices; no secrets changed. Existing local session-recovery work remains uncommitted and was included in the OTA; nothing was pushed to GitHub.
+- **Remaining issues:** Physical device review pending.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-16 — Phase 17 Latest main sync and performance/navigation OTA
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; physical device review pending.
+- **Summary:** Fast-forwarded local `main` to `f2dc861bbb16c5ad8086eb682a72776367a66366` (`Performance and navigation improvements with before/after report`). No migration was added between `cb29028` and this commit; no database migration was needed. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `6af87268-8dde-48d3-8edf-2f2cf0975ed6` (iOS `01a1e36a-1f5b-76ec-b75b-4574b36b60b6`; Android `01a1e36a-1f5b-717d-b5a6-2fd5c663e19c`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (15 files, 48 tests); EAS OTA export/upload/publish — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No database migration, secrets, or auth settings changed. Existing local session-recovery changes remain uncommitted and were included in the OTA; nothing was pushed to GitHub.
+- **Remaining issues:** Physical device review pending.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-16 — Phase 17 Latest main sync, account deletion/blocking migrations and OTA
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — migrations and preview OTA applied; physical device review pending.
+- **Summary:** Fast-forwarded local `main` to `ba01f18800d7b7cd727230833442750edf585bdf` (account deletion, user blocking, store compliance, legal content, bundle/font follow-ups). Applied `20261118090000_delete_my_account.sql` and `20261118091000_block_users.sql` to Supabase ONE MORE (`ejlyaerurkjgsylrsthl`); Supabase records `delete_my_account` and `block_users`. Verified the block table has RLS and its owner-only read policy, four authenticated RPC grants, and no anon/public execution grants. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `750fbc88-ba64-42db-8ed9-6d54cd9c692a` (iOS `01a1e3a2-da61-7b6e-be90-047cb86c5914`; Android `01a1e3a2-da61-7735-a827-d4ee1ff8914f`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (16 files, 52 tests); Supabase migration/RLS/grant verification — PASS; EAS OTA export/upload/publish — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No secrets changed. Account deletion runs only when the authenticated user invokes the security-definer RPC; the migration itself did not delete any account data. iOS/Android manifest and icon configuration changes in `app.json` need a new native build to take effect; OTA delivers compatible JS/assets only. Existing local session-recovery work remains uncommitted and was included in the OTA; nothing was pushed to GitHub.
+- **Remaining issues:** Native app configuration changes await a build; physical device review pending.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-16 — Phase 17 Latest main sync and football loader/game footer OTA
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; physical device review pending.
+- **Summary:** Fast-forwarded local `main` to `83072699bb2f86a2da76d10ae975c6c298c0c257` (`Log football loader; refresh test screenshots`). This update adds the animated football wait screen and updates the game details action row. No migration was added; the account-deletion and block-user migrations from the previous sync remain applied. Preserved the local deleted-profile recovery and cached-profile behavior while integrating the upstream startup loader. Published to EAS Update `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `3f53e375-369d-4f19-b043-bf0165e093ac` (iOS `01a1e3c6-3ee7-76be-a7da-dfa52d361f83`; Android `01a1e3c6-3ee7-7382-9819-9a1867f931c2`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (16 files, 52 tests); EAS OTA export/upload/publish — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No schema or secrets changed. Local session-recovery changes remain uncommitted and were included in the OTA; nothing was pushed to GitHub.
+- **Remaining issues:** Physical device review pending; native manifest/icon changes from earlier main commits still require a new build.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-16 — Phase 17 Latest main sync and notification bell OTA
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; physical device review pending.
+- **Summary:** Fast-forwarded local `main` to `13d9ada681ce13e597f41c06975bee5c414aad8c` (`Log notification bell; refresh test screenshots`). Added the notification bell and unread-count store updates. No migration was added; previous account-deletion and user-blocking migrations remain applied. Published to EAS Update `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `6b420c0d-1cdb-4b33-a96f-3c900e00d2af` (iOS `01a1e3d6-1b32-7ecf-b8b4-6a03d6886aef`; Android `01a1e3d6-1b32-781a-b5ce-be758badacf5`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (16 files, 52 tests); EAS OTA export/upload/publish — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected in this publish task. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No schema or secrets changed. Local session-recovery changes remain uncommitted and were included in the OTA; nothing was pushed to GitHub.
+- **Remaining issues:** Physical device review pending; native manifest/icon changes from earlier main commits still require a new build.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-16 — Phase 17 Repeat preview OTA publish (no new main changes)
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA republished; physical device review pending.
+- **Summary:** Checked remote `main`; it remains at `13d9ada681ce13e597f41c06975bee5c414aad8c`, matching local `main`. No new migration or code changes were present. Republished the same build to EAS Update `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `986976f0-4ebf-418b-9286-19f530643ba0` (iOS `01a1e3e6-9e45-7c42-9c97-cddd68e263ad`; Android `01a1e3e6-9e45-7583-b73c-419872c5dcf4`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (16 files, 52 tests); EAS OTA export/upload/publish — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No schema or secrets changed. Existing local session-recovery work remains uncommitted and was included in the OTA; nothing was pushed to GitHub.
+- **Remaining issues:** Physical device review pending.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-16 — Phase 17 Repeat preview OTA publish (main unchanged)
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA republished; physical device review pending.
+- **Summary:** Verified remote `main` remains `13d9ada681ce13e597f41c06975bee5c414aad8c`, matching local `main`; no new code or migration was present. Republished to EAS Update `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `35113094-16f0-46bd-93a3-c08dcedcac5d` (iOS `01a1e3eb-3ab2-7372-9e56-b50cab41243b`; Android `01a1e3eb-3ab2-793b-9138-888912ce7ac9`).
+- **Checks:** EAS OTA export/upload/publish — PASS; `git diff --check` — PASS. Existing lint, typecheck, and unit checks remain green from the same unchanged commit.
+- **Browser verification:** Browser/device not inspected. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No schema or secrets changed. Local session-recovery work remains uncommitted and was included in the OTA; nothing was pushed to GitHub.
+- **Remaining issues:** Physical device review pending.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-16 — Phase 17 Latest main sync, encrypted session OTA
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; physical device review pending.
+- **Summary:** Fast-forwarded local `main` to `8047dfece0683f2f424d99e77d290f741fb075cd` (`Log light-mode fixes and batch 1 regression`). No database migration was added. Main adds light-mode fixes and encrypts persisted auth sessions using an Expo Crypto random key protected by SecureStore; the encrypted storage migrates legacy plaintext sessions on read. Published to EAS Update `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `f5a6a20a-47e1-443c-be93-d64619bdacf0` (iOS `01a1e3f0-b909-7587-b181-9effcd40920b`; Android `01a1e3f0-b909-722e-b39d-ce68391883b1`).
+- **Checks:** `npm ci` — PASS (0 vulnerabilities); `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (17 files, 57 tests); EAS OTA export/upload/publish — PASS; `git diff --check` — PASS.
+- **Browser verification:** Browser/device not inspected. User should fully close and reopen ONE MORE in Expo Go.
+- **Security verification:** No Supabase schema or secrets changed. `expo-crypto` is now used by native session storage; installed standalone binaries need to include this native module, so a new build may be required. Existing local session-recovery changes were preserved and included in the OTA; nothing was pushed to GitHub.
+- **Remaining issues:** Confirm session persistence on device; native build may be needed for the encrypted storage on standalone preview binary.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-16 — Phase 17 Latest main sync and preview OTA
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; device review pending.
+- **Summary:** Fast-forwarded local `main` to `b06a359` (`Set final bundle id com.onemore.app`). No new Supabase migration files were present, so none were applied. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `f90e7acf-078d-487e-9c1d-b8280dea7454` for Android and iOS. Changes include final iOS bundle identifier and Android package name plus localized legal pages.
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (17 files, 57 tests); EAS OTA export/upload/publish — PASS; `git diff --check` and `git diff --cached --check` — PASS.
+- **Browser verification:** Not inspected; Expo Go device review pending.
+- **Security verification:** No database schema or secrets changed. Existing local session-recovery work was preserved and included in the OTA; no changes were pushed to GitHub. Bundle identifier/package name are native configuration and require a new EAS build to take effect; OTA does not change installed app IDs.
+- **Remaining issues:** Confirm update on device; create a native build if the new bundle identifier/package name is required.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-16 — Phase 17 Main sync and preview OTA (profile loading)
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; physical-device review pending.
+- **Summary:** Fast-forwarded local `main` to `723088b0d9914f24e74fa8afd52f4b1ef2bd760e` (`Log skeleton loading regression`). Main adds skeleton loading across data screens, a profile-load timeout/retry, and request-cache fixes. No Supabase migration files were added; no migration was applied. Preserved the existing uncommitted local session-recovery changes and merged them with the upstream profile-load gate. Published to EAS Update branch `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `7a11e041-76eb-4c35-b42c-9fa9332c5d99` (iOS `01a1e459-0c06-7d14-931c-8532a3c76424`; Android `01a1e459-0c06-76fc-942f-71c7648bfc7f`).
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (18 files, 60 tests); `npm run build:web` — PASS; `npm run dev:web` — started at `http://localhost:8083`; browser opened the page with 0 console errors; EAS OTA export/upload/publish — PASS; `git diff --check` and `git diff --cached --check` — PASS.
+- **Browser verification:** Local desktop browser inspected on the home route only; no physical device inspection.
+- **Security verification:** No schema or secrets changed. OTA includes upstream `main` plus existing local session-recovery changes; no changes were pushed to GitHub.
+- **Remaining issues:** Physical-device review pending.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-16 — Phase 17 Main sync and Expo preview OTA (stadium home)
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; physical-device review pending.
+- **Summary:** Fast-forwarded local `main` to `ffdd4fff9f533a04cb47129a60a5d08e2eaffded` (`Log stadium home regression`). The new home page redesign was published to EAS Update channel `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `d2dfbff6-e211-490d-908f-388aaba2c27e` (iOS `01a1e487-b402-71c0-9bf8-21c771a891e8`; Android `01a1e487-b402-7a8f-a387-7b5f829e7614`). No migration files changed, so none were applied. Preserved the existing uncommitted local session-recovery changes; they are included in the OTA.
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (19 files, 67 tests); `npm run build:web` — PASS; EAS OTA export/upload/publish — PASS; `git diff --check` and `git diff --cached --check` — PASS.
+- **Browser verification:** Local home route opened. Dev browser reported CSP `unsafe-eval` and hydration recovery errors; physical device not inspected.
+- **Security verification:** No database schema or secrets changed. No changes pushed to GitHub.
+- **Remaining issues:** Investigate local development CSP/hydration errors; confirm the OTA on device.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-16 — Phase 17 Repeat preview OTA (main unchanged)
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA republished; physical-device review pending.
+- **Summary:** Fetched `origin/main`; local `main` already matched remote at `ffdd4fff9f533a04cb47129a60a5d08e2eaffded`. No new commits or Supabase migration files were present, so nothing was pulled or applied to Supabase. Republished current app code to EAS Update channel `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `1fabe62c-95bf-435d-92d5-77b93e6cfe23` (iOS `01a1e49a-3fa3-717a-99bf-15de1fdf8429`; Android `01a1e49a-3fa3-772b-9530-ec10c1003830`). Existing uncommitted session-recovery changes remain included; no changes were pushed to GitHub.
+- **Checks:** EAS OTA export/upload/publish — PASS; earlier lint, typecheck, 67 unit tests and web export passed on the same app code; `git diff --check` and `git diff --cached --check` — PASS.
+- **Browser verification:** Not inspected during this repeat; local development browser had previously shown CSP/hydration errors. Physical device not inspected.
+- **Security verification:** No schema or secrets changed.
+- **Remaining issues:** Confirm the update on device; investigate local development CSP/hydration errors separately.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-16 — Phase 17 Latest main sync and preview OTA (restore original home)
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; device review pending.
+- **Summary:** Fast-forwarded local `main` to `445d69f5e3f3553585fafd6b0bcf737aacf0f224` (`Log original home restore and final regression`). Main restores the original home implementation and includes the account-deletion redirect fix. No new Supabase migration files were present; none were applied. Preserved existing uncommitted session-recovery changes and included them in EAS Update channel `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `44f12a66-2d9b-4bdf-bb7b-a5f005f3ff32` (iOS `01a1e5a2-b121-7ab0-9646-f8551c1f2b82`; Android `01a1e5a2-b121-7106-be9b-322db01ac6dd`). Nothing was pushed to GitHub.
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (18 files, 60 tests); `npm run build:web` — PASS; EAS OTA export/upload/publish — PASS; `git diff --check` and `git diff --cached --check` — PASS.
+- **Browser verification:** Local home route opened. Dev browser still reports CSP `unsafe-eval` and hydration recovery errors; device not inspected.
+- **Security verification:** No schema or secrets changed.
+- **Remaining issues:** Confirm the update on device; investigate the local development CSP/hydration errors separately.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-16 — Phase 17 Repeat preview OTA (main unchanged)
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA republished; device review pending.
+- **Summary:** Fetched `origin/main`; local `main` already matched at `445d69f5e3f3553585fafd6b0bcf737aacf0f224`. No newer commits or migration files were present, so no pull or Supabase migration was needed. Republished the current app to EAS Update channel `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `afd55782-1188-4bb0-b557-0c85168b4976` (iOS `01a1e5d8-bec2-7fc5-80d6-7a634085fed3`; Android `01a1e5d8-bec2-7e6f-8efc-4b583619b83c`). Existing local session-recovery changes remain included; nothing was pushed to GitHub.
+- **Checks:** EAS OTA export/upload/publish — PASS; previous lint/typecheck/unit/web-export results are from unchanged app code; `git diff --check` and `git diff --cached --check` — PASS.
+- **Browser verification:** Not inspected this repeat; the latest local web preview showed CSP/hydration errors. Physical device not inspected.
+- **Security verification:** No schema or secrets changed.
+- **Remaining issues:** Confirm the OTA on device; investigate the development-browser CSP/hydration errors separately.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-16 — Phase 17 Latest main sync and preview OTA (restore night-stadium home)
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; device review pending.
+- **Summary:** Fast-forwarded local `main` to `e9a4368f16a17596c097b967517c388210de88f3`, restoring the approved night-stadium home. No new Supabase migration files were present; none were applied. Preserved local session-recovery changes and published to EAS Update channel `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `0f8147b5-75c0-4281-9891-e0e18785b66c` (iOS `01a1e640-c861-7d81-a6a3-b77f2d5c7bb7`; Android `01a1e640-c861-740f-9c6e-605e88b77aa9`). Nothing was pushed to GitHub.
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (19 files, 67 tests); `npm run build:web` — PASS; EAS OTA export/upload/publish — PASS; `git diff --check` and `git diff --cached --check` — PASS.
+- **Browser verification:** Local home route opened. Development browser still reports CSP `unsafe-eval` and hydration recovery errors; physical device not inspected.
+- **Security verification:** No schema or secrets changed.
+- **Remaining issues:** Confirm OTA on device; investigate local development CSP/hydration errors separately.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-17 — Phase 17 Repeat preview OTA (main unchanged)
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA republished; device review pending.
+- **Summary:** Fetched `origin/main`; local `main` already matched remote at `e9a4368f16a17596c097b967517c388210de88f3`. No newer commit or migration file was present, so no pull or Supabase migration was needed. Republished to EAS Update channel `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `5e218201-2632-4b35-b32a-cc1939ec8407` (iOS `01a1e82c-fe4c-73d5-b4ab-93fd03912f26`; Android `01a1e82c-fe4c-7433-a8ff-a7eeca3c82c2`). Existing local session-recovery changes remain included; no GitHub push.
+- **Checks:** EAS OTA export/upload/publish — PASS; app source is unchanged from the prior passing lint, typecheck, unit and web export checks; `git diff --check` and `git diff --cached --check` — PASS.
+- **Browser verification:** Not inspected in this repeat; local development previously showed CSP/hydration errors. Physical device not inspected.
+- **Security verification:** No schema or secrets changed.
+- **Remaining issues:** Confirm update on device; investigate the development-browser errors separately.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-17 — Phase 17 Latest main sync and preview OTA (profile and account deletion)
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; device review pending.
+- **Summary:** Fast-forwarded local `main` to `9ff71b2941a06bd9b0f3fede6dfcfb95bd72f73e` (profile/account-deletion updates). No new Supabase migration files were present; none were applied. Preserved local session-recovery changes and published to EAS Update channel `preview`, environment `preview`, runtime `exposdk:58.0.0`, group `d8570b23-aa0a-4401-bbec-1f31ee9fb71d` (iOS `01a1e866-208a-71e1-a0b3-cf47f5d68abf`; Android `01a1e866-208a-732b-affb-288173c534b2`). Nothing was pushed to GitHub.
+- **Checks:** `npm run lint` — PASS; `npm run typecheck` — PASS; `npm run test:run` — PASS (19 files, 67 tests); `npm run build:web` — PASS; EAS OTA export/upload/publish — PASS; `git diff --check` and `git diff --cached --check` — PASS.
+- **Browser verification:** Local home route opened. Development browser still reports CSP `unsafe-eval` and hydration recovery errors; physical device not inspected.
+- **Security verification:** No schema or secrets changed.
+- **Remaining issues:** Confirm OTA on device; investigate local development CSP/hydration errors separately.
+- **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
+### 2026-11-28 — Phase 17 iOS App Store readiness review
+
+- **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — source and documentation updates are ready locally; production release gates remain open.
+- **Target / expected files:** Chat send path and moderation migration/tests; privacy policy, App Privacy answers and iOS privacy manifest; public legal contact fallback; iOS review checklist and log. No new pages or hosting were created.
+- **Summary:** Added a server-side English/Greek chat profanity/threat blocklist in a migration created with `supabase migration new`; rejection is surfaced with EN/EL copy. Added pgTAP cases for accepted/rejected messages and direct authenticated-table-write bypass. Corrected policy/data inventory for approximate user-entered city/area, encrypted session storage and provider IP uncertainty; added chat-text/coarse-location privacy declarations. Removed the Support fallback from email to publisher name, corrected claims that reports enter a central queue, and drafted App Store Connect/reviewer/age/privacy/signing checklist. Production Supabase read confirmed `send_match_message` still lacks the filter, while direct anon/authenticated inserts are denied. The new migration has not been applied to production.
+- **Checks:** `npm run lint` — PASS (exit 0); `npm run typecheck` — PASS (exit 0); `npm run test:run` — PASS (19 files, 67 tests; exit 0); `npm run build:web` — PASS (exit 0); `npx expo config --type public --json` — PASS (exit 0); `git diff --check` and `git diff --cached --check` — PASS (exit 0). `npx supabase test db --local` — BLOCKED (exit 1; Postgres at 127.0.0.1:54322 refused connection; Docker unavailable).
+- **Browser verification:** `npm run dev:web -- --port 8084` started. Local desktop `/support` route could not hydrate because of CSP `unsafe-eval` and hydration recovery errors; no mobile layout or support interaction was verified. Existing Chrome session was unavailable through the browser host (window minimized; host unavailable). Public staging HTTPS check without cookies: `/privacy` returned 200; `/support` and `/delete-account` returned 404. No production-domain route was available to check.
+- **Security verification:** Production DB inspection was read-only; no user data queried or modified. Anonymous and authenticated roles have no direct `INSERT` privilege on `public.match_messages`. Production `send_match_message` currently inserts without the new content filter, so applying and testing the migration remains a release gate. Existing chat report/reason counts are visible to the match organizer, who can remove reported messages; there is no central moderation queue or organizer-report escalation. Account deletion was not exercised against production because no disposable test account was supplied; the production migration exists from the earlier project migration record.
+- **Remaining issues:** Supply the real production HTTPS domain; confirm the configured support mailbox is monitored; supply/confirm legal publisher name and postal address (production developer address is missing); confirm meaning of city/area and provider IP use/retention; add a central report/escalation process; test pgTAP against a running local/staging database; connect Apple signing; create real review accounts; build and test on a real iPhone; verify account deletion with a disposable account; complete App Store Connect forms and real screenshots. Production EAS build and any publishing/submission were not run.
+- **Screenshots:** None created; only real device/store screenshots are acceptable and none were captured.
+- **Next phase:** Continue Phase 17 after owner details and backend/signing/reviewer setup; Phase 18 not started.

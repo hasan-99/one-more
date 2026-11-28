@@ -11,10 +11,18 @@ import { useAppPreferences } from '@/preferences/AppPreferencesProvider';
 const pathPattern = /(\/(?:privacy|terms|support|delete-account|licenses)\b)/;
 const exactPath = /^\/(privacy|terms|support|delete-account|licenses)$/;
 
-function fill(text: string, email: string | null): string {
+function fill(
+  text: string,
+  email: string | null,
+  missingEmail: string,
+  address: string | null,
+): string {
+  const publisherContact = address ? `${developerName}, ${address}` : developerName;
   return text
+    .replaceAll('{developer}, {address}', publisherContact)
     .replaceAll('{developer}', developerName)
-    .replaceAll('{email}', email ?? developerName);
+    .replaceAll('{email}', email ?? missingEmail)
+    .replaceAll('{address}', address ?? '');
 }
 
 export function LegalDocument({ kind }: { kind: LegalKind }) {
@@ -24,7 +32,7 @@ export function LegalDocument({ kind }: { kind: LegalKind }) {
 
   // Turns "/privacy" style references into real links and keeps the rest as text.
   const renderText = (text: string): ReactNode[] =>
-    fill(text, supportEmail)
+    fill(text, supportEmail, copy.legalSupportEmailMissing, developerAddress)
       .split(pathPattern)
       .map((part, index) =>
         exactPath.test(part) ? (
@@ -41,7 +49,10 @@ export function LegalDocument({ kind }: { kind: LegalKind }) {
       );
 
   return (
-    <AppPage title={doc.title} description={fill(doc.intro, supportEmail)}>
+    <AppPage
+      title={doc.title}
+      description={fill(doc.intro, supportEmail, copy.legalSupportEmailMissing, developerAddress)}
+    >
       <Text style={{ color: colors.textMuted, fontSize: 13 }}>
         {copy.legalUpdatedOn}: {legalUpdated}
       </Text>
@@ -67,10 +78,12 @@ export function LegalDocument({ kind }: { kind: LegalKind }) {
         >
           {copy.legalContactLine}
         </Text>
-        <Text style={{ color: colors.textSecondary }}>
-          {developerName}
-          {developerAddress ? `, ${developerAddress}` : ''}
-        </Text>
+        {supportEmail || kind !== 'support' ? (
+          <Text style={{ color: colors.textSecondary }}>
+            {developerName}
+            {developerAddress ? `, ${developerAddress}` : ''}
+          </Text>
+        ) : null}
         {supportEmail ? (
           <Pressable
             accessibilityRole="link"
@@ -80,7 +93,9 @@ export function LegalDocument({ kind }: { kind: LegalKind }) {
           >
             <Text style={{ color: colors.accentText, fontWeight: '700' }}>{supportEmail}</Text>
           </Pressable>
-        ) : null}
+        ) : (
+          <Text style={{ color: colors.textSecondary }}>{copy.legalSupportEmailMissing}</Text>
+        )}
       </AppCard>
       <View>
         <Link href={'/' as Href} asChild>

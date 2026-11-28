@@ -1,5 +1,7 @@
 # App Store and Google Play pre-submission audit — November 2026
 
+> Historical audit. Status below predates the 2026-11-28 Phase 17 follow-up. Current facts and remaining gates are in [`docs/store/IOS_SUBMISSION_CHECKLIST.md`](../store/IOS_SUBMISSION_CHECKLIST.md): GitHub Pages URLs and support contact are live; chat filtering and the moderator review queue are applied in production; signing, actual moderator assignment, reviewer accounts, disposable deletion testing, iPhone validation, and final store entry are still open.
+
 Scope: the repository (Expo SDK 58 / React Native 0.88 app, Supabase migrations, one Edge Function), generated native projects (`expo prebuild` for Android and iOS), dependencies and licences. **Not possible from this environment:** real iPhone/Android devices, App Store Connect and Play Console access, production signing keys, a live backend. Those items are listed under "Manual steps". Policy references are to the Apple App Store Review Guidelines and Google Play Developer Program Policies as understood at the time of writing; re-check the current text when submitting.
 
 ## Verdict

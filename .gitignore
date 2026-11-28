@@ -8,6 +8,7 @@ node_modules/
 .env.eas-simulator
 dist/
 web-build/
+public-pages/
 expo-env.d.ts
 test-results/
 playwright-report/
