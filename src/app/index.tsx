@@ -1,6 +1,14 @@
 import { useFonts } from 'expo-font';
 import { router, type Href } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type PropsWithChildren,
+} from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -31,6 +39,12 @@ import { useAppPreferences } from '@/preferences/AppPreferencesProvider';
 import type { ThemeColors } from '@/theme/tokens';
 
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
+const subscribeViewport = (onStoreChange: () => void) => {
+  window.addEventListener('resize', onStoreChange);
+  return () => window.removeEventListener('resize', onStoreChange);
+};
+const getCompactSnapshot = () => window.innerWidth < 960;
+const getServerCompactSnapshot = () => false;
 
 export default function LandingScreen() {
   return Platform.OS === 'web' ? <LandingScreenWeb /> : <NativeLandingEntry />;
@@ -75,8 +89,14 @@ function LandingScreenWeb() {
     Inter_400Regular: require('@/assets/fonts/Inter-Regular.ttf'),
     Inter_600SemiBold: require('@/assets/fonts/Inter-SemiBold.ttf'),
   });
-  const { width, height } = useWindowDimensions();
-  const isCompact = width < 960;
+  const { height } = useWindowDimensions();
+  // Keep the server render and the browser's first render identical. The
+  // responsive layout can switch after hydration using the actual viewport.
+  const isCompact = useSyncExternalStore(
+    subscribeViewport,
+    getCompactSnapshot,
+    getServerCompactSnapshot,
+  );
   const [reduceMotion, setReduceMotion] = useState(() =>
     Platform.OS === 'web'
       ? typeof window !== 'undefined' &&
