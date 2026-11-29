@@ -2,6 +2,8 @@
 
 Prepared 2026-11-28 from the current repository and Apple’s App Store Connect help. Nothing in this checklist has been submitted to Apple.
 
+Ready-to-paste answers for both consoles: [`CONSOLE_ANSWERS.md`](CONSOLE_ANSWERS.md).
+
 ## App Information and App Store listing
 
 - [ ] App name: `ONE MORE` (confirm availability in App Store Connect).
