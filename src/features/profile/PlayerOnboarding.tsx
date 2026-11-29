@@ -31,22 +31,20 @@ import { bodyFont, displayFont } from '@/theme/typography';
 import { filterCityAreaOptions } from '@/features/location/city-options';
 
 import { PlayerCardArt, cardThemes } from './PlayerCardShareModal';
-import {
-  FootGlyph,
-  footShort,
-  isPosition,
-  isSkillLevel,
-  isStrongFoot,
-  isFormat,
-  levelLabel,
-  positionLabel,
-  strongFootLabel,
-} from './PlayerProfile';
+import { FootGlyph } from './profile-glyphs';
 import {
   availabilityDays,
   formats,
+  footShort,
   isAvailabilityValue,
+  isFormat,
+  isPosition,
+  isSkillLevel,
+  isStrongFoot,
+  levelLabel,
+  positionLabel,
   skillLevels,
+  strongFootLabel,
   strongFeet,
   validateProfileInput,
   type AvailabilityDay,

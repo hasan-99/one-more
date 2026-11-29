@@ -1,38 +1,61 @@
 import { useSyncExternalStore } from 'react';
 
-import { countUnreadNotifications } from '@/features/notifications/notification-service';
+import { countUnreadNotifications } from './notification-service';
 
 // The unread number shown on the bell. One shared value, refreshed on launch, on returning to the
 // app, every minute and whenever the Notifications page changes what is read.
-let unread = 0;
+const unreadByUser = new Map<string, number>();
 const listeners = new Set<() => void>();
+const inFlight = new Map<string, Promise<void>>();
+let cacheGeneration = 0;
 
 function emit() {
   for (const listener of listeners) listener();
 }
 
-export function setUnreadCount(value: number): void {
+export function setUnreadCount(userId: string, value: number): void {
   const next = Math.max(0, Math.floor(value));
-  if (next === unread) return;
-  unread = next;
+  if (unreadByUser.get(userId) === next) return;
+  unreadByUser.set(userId, next);
   emit();
 }
 
-export async function refreshUnreadCount(): Promise<void> {
-  try {
-    setUnreadCount(await countUnreadNotifications());
-  } catch {
-    // A failed check keeps the last known number; the next refresh tries again.
-  }
+export function clearUnreadCounts(): void {
+  cacheGeneration += 1;
+  unreadByUser.clear();
+  inFlight.clear();
+  emit();
 }
 
-export function useUnreadCount(): number {
+export function refreshUnreadCount(userId: string): Promise<void> {
+  const existing = inFlight.get(userId);
+  if (existing) return existing;
+  const generation = cacheGeneration;
+  const request = countUnreadNotifications()
+    .then((count) => {
+      if (generation === cacheGeneration) setUnreadCount(userId, count);
+    })
+    .catch(() => {
+      // Keep the last known count; the next foreground refresh tries again.
+    })
+    .finally(() => {
+      if (inFlight.get(userId) === request) inFlight.delete(userId);
+    });
+  inFlight.set(userId, request);
+  return request;
+}
+
+export function getUnreadCount(userId: string | null): number {
+  return userId ? unreadByUser.get(userId) ?? 0 : 0;
+}
+
+export function useUnreadCount(userId: string | null): number {
   return useSyncExternalStore(
     (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    () => unread,
+    () => getUnreadCount(userId),
     () => 0,
   );
 }

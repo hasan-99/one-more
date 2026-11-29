@@ -40,22 +40,26 @@ export default function TeamsScreen() {
     setLoading(true);
     setLoadError(false);
     try {
-      const publicTeams = await listTeamDirectory();
+      const [publicTeams, personal] = await Promise.all([
+        listTeamDirectory(),
+        session
+          ? Promise.all([listMyTeams(), listMyTeamInvites(), getProfileCompletion(session.user.id)])
+          : Promise.resolve(null),
+      ]);
       setDirectory(publicTeams);
-      if (session) {
-        const [myTeams, myInvites, complete] = await Promise.all([
-          listMyTeams(),
-          listMyTeamInvites(),
-          getProfileCompletion(session.user.id),
-        ]);
+      if (personal) {
+        const [myTeams, myInvites, complete] = personal;
         setTeams(myTeams);
         setInvites(myInvites);
-        // Challenges are a bonus on this page: a failure here must not hide the teams.
-        setChallenges(
-          myTeams.some((team) => team.role === 'captain')
-            ? await listTeamChallenges().catch(() => [])
-            : [],
-        );
+        // The challenge preview is optional. Load it after the teams are visible so it cannot
+        // extend the page's first-content wait by another network round trip.
+        if (myTeams.some((team) => team.role === 'captain')) {
+          void listTeamChallenges()
+            .then(setChallenges)
+            .catch(() => setChallenges([]));
+        } else {
+          setChallenges([]);
+        }
         setProfileComplete(complete);
       } else {
         setTeams([]);

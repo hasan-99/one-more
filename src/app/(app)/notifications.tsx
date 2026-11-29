@@ -81,7 +81,7 @@ export default function NotificationsScreen() {
     try {
       const list = await listInboxNotifications();
       setNotifications(list);
-      setUnreadCount(list.filter((item) => !item.read_at).length);
+      setUnreadCount(user.id, list.filter((item) => !item.read_at).length);
     } catch {
       setLoadError(true);
     } finally {

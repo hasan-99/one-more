@@ -51,17 +51,18 @@ import { bodyFont, displayFont } from '@/theme/typography';
 
 import {
   availabilityDays,
-  formats,
   isAvailabilityValue,
-  positions,
-  skillLevels,
-  strongFeet,
   type AvailabilityDay,
   type Format,
   type Position,
   type ProfileInput,
-  type SkillLevel,
-  type StrongFoot,
+  isFormat,
+  isPosition,
+  isSkillLevel,
+  isStrongFoot,
+  levelLabel,
+  positionLabel,
+  strongFootLabel,
 } from './profile-validation';
 import {
   getProfileBundle,
@@ -1264,50 +1265,6 @@ function useSpring(target: number): Animated.Value {
   return value;
 }
 
-const footPath =
-  'M9.5 22c-2.6 0-3.7-2.4-3.4-5.3.3-2.9 1.3-4.9 1.3-7.7C7.4 6.7 8.7 5.2 10.7 5.2s3.3 1.5 3.1 4.2c-.2 2.8-1.4 4.3-1.4 7.2 0 2.9-.9 5.4-2.9 5.4z';
-
-function FootShape({ color }: { color: string }) {
-  return (
-    <>
-      <Path d={footPath} fill={color} />
-      <Circle cx="9.2" cy="2.9" r="1.3" fill={color} />
-      <Circle cx="12" cy="2.6" r="1.1" fill={color} />
-      <Circle cx="14.3" cy="3.4" r="1" fill={color} />
-    </>
-  );
-}
-
-export function FootIcon({ color }: { color: string }) {
-  return (
-    <Svg width={22} height={22} viewBox="0 0 24 24">
-      <FootShape color={color} />
-    </Svg>
-  );
-}
-
-export function FootGlyph({ foot, color }: { foot: StrongFoot; color: string }) {
-  if (foot === 'both') {
-    return (
-      <Svg width={28} height={22} viewBox="0 0 30 24">
-        <G transform="translate(17 1) scale(-0.85 0.85)">
-          <FootShape color={color} />
-        </G>
-        <G transform="translate(12 1) scale(0.85)">
-          <FootShape color={color} />
-        </G>
-      </Svg>
-    );
-  }
-  return (
-    <Svg width={22} height={22} viewBox="0 0 24 24">
-      <G transform={foot === 'left' ? 'translate(24 0) scale(-1 1)' : undefined}>
-        <FootShape color={color} />
-      </G>
-    </Svg>
-  );
-}
-
 export function LevelGlyph({ bars, color }: { bars: number; color: string }) {
   return (
     <Svg width={22} height={22} viewBox="0 0 24 24">
@@ -1433,63 +1390,6 @@ function emptyForm(language: Locale): ProfileInput {
     language,
   };
 }
-export function isPosition(value: string | null): value is Position {
-  return positions.some((item) => item === value);
-}
-export function isSkillLevel(value: string | null): value is SkillLevel {
-  return skillLevels.some((item) => item === value);
-}
-export function isStrongFoot(value: string | null | undefined): value is StrongFoot {
-  return strongFeet.some((item) => item === value);
-}
-export function isFormat(value: number): value is Format {
-  return formats.some((item) => item === value);
-}
-export function positionLabel(value: Position, copy: Copy) {
-  switch (value) {
-    case 'goalkeeper':
-      return copy.profileGoalkeeper;
-    case 'defender':
-      return copy.profileDefender;
-    case 'midfielder':
-      return copy.profileMidfielder;
-    case 'forward':
-      return copy.profileStriker;
-    case 'any':
-      return copy.profileAnyPosition;
-  }
-}
-export function levelLabel(value: SkillLevel, copy: Copy) {
-  switch (value) {
-    case 'beginner':
-      return copy.profileLevelCasual;
-    case 'intermediate':
-      return copy.profileLevelRegular;
-    case 'advanced':
-      return copy.profileLevelCompetitive;
-  }
-}
-export function strongFootLabel(value: StrongFoot, copy: Copy) {
-  switch (value) {
-    case 'left':
-      return copy.profileLeftFoot;
-    case 'right':
-      return copy.profileRightFoot;
-    case 'both':
-      return copy.profileBothFeet;
-  }
-}
-export function footShort(value: StrongFoot, copy: Copy) {
-  switch (value) {
-    case 'left':
-      return copy.profileFootLeft;
-    case 'right':
-      return copy.profileFootRight;
-    case 'both':
-      return copy.profileFootBoth;
-  }
-}
-
 export type Styles = ReturnType<typeof makeStyles>;
 
 export function makeStyles(colors: ThemeColors, locale: Locale) {

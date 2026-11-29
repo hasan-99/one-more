@@ -1,4 +1,4 @@
-import { router, usePathname, type Href } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, AppState, Easing, Platform, Pressable, StyleSheet, Text } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -7,7 +7,6 @@ import { useAuth } from '@/auth/AuthProvider';
 import { useReducedMotion } from '@/components/motion';
 import {
   refreshUnreadCount,
-  setUnreadCount,
   useUnreadCount,
 } from '@/features/notifications/unread-store';
 import { translations } from '@/i18n';
@@ -21,33 +20,27 @@ export function NotificationBell() {
   const { user } = useAuth();
   const { colors, locale } = useAppPreferences();
   const copy = translations[locale];
-  const pathname = usePathname();
-  const count = useUnreadCount();
+  const userId = user?.id ?? null;
+  const count = useUnreadCount(userId);
   const reduced = useReducedMotion();
   const [swing] = useState(() => new Animated.Value(0));
   const previous = useRef(count);
-  const userId = user?.id ?? null;
 
   // Keep the number fresh: on sign-in, on every page change, when the app comes back, every minute.
   useEffect(() => {
     if (!userId) {
-      setUnreadCount(0);
       return;
     }
-    void refreshUnreadCount();
-    const timer = setInterval(() => void refreshUnreadCount(), refreshEveryMs);
+    void refreshUnreadCount(userId);
+    const timer = setInterval(() => void refreshUnreadCount(userId), refreshEveryMs);
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void refreshUnreadCount();
+      if (state === 'active') void refreshUnreadCount(userId);
     });
     return () => {
       clearInterval(timer);
       subscription.remove();
     };
   }, [userId]);
-
-  useEffect(() => {
-    if (userId) void refreshUnreadCount();
-  }, [pathname, userId]);
 
   // A new notification makes the bell ring once.
   useEffect(() => {

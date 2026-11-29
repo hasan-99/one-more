@@ -4,7 +4,10 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 
 test('Phase 15 public navigation works across browser engines', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name === 'mobile-chromium', 'Cross-engine smoke uses desktop Chromium.');
+  test.skip(
+    testInfo.project.name === 'mobile-chromium',
+    'Cross-engine smoke uses desktop Chromium.',
+  );
   const browserErrors: string[] = [];
   page.on('pageerror', (error) => browserErrors.push(error.name));
   const directory = join(process.cwd(), 'docs', 'screenshots', 'phase-15');
@@ -12,22 +15,30 @@ test('Phase 15 public navigation works across browser engines', async ({ page },
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  await expect(page.getByText('ONE MORE.').first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Find a game' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'ONE MORE football logo' }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in or create account' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
-  await page.screenshot({ path: join(directory, `${testInfo.project.name}-1440.png`), fullPage: true });
+  await page.screenshot({
+    path: join(directory, `${testInfo.project.name}-1440.png`),
+    fullPage: true,
+  });
 
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/home');
+  await page.goto('/explore');
   await expect(page.getByRole('heading').first()).toBeVisible();
   const mobileNavigation = page.locator('#app-mobile-nav');
   await expect(mobileNavigation.getByRole('link', { name: 'Explore', exact: true })).toBeVisible();
   await expect(mobileNavigation.getByRole('link', { name: 'Create', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-  await page.screenshot({ path: join(directory, `${testInfo.project.name}-375.png`), fullPage: true });
+  await page.screenshot({
+    path: join(directory, `${testInfo.project.name}-375.png`),
+    fullPage: true,
+  });
 
-  await page.getByRole('button', { name: 'Language: Ελληνικά' }).click();
+  const languageButton = page.getByRole('button', { name: 'Language: English' });
+  await expect(languageButton).toBeEnabled();
+  await languageButton.click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'el');
   await expect(mobileNavigation.getByRole('link', { name: 'Αγώνες', exact: true })).toBeVisible();
   await expect(

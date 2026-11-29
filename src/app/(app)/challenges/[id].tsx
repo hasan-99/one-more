@@ -2,6 +2,7 @@ import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { useAuth } from '@/auth/AuthProvider';
 import { AppPage, EmptyState } from '@/components/layout/AppPage';
 import { useToast } from '@/components/toast/ToastProvider';
 import { loadMatchFilters, type MatchArea } from '@/features/matches/match-service';
@@ -57,6 +58,7 @@ function cyprusDateTime(instant: string): { date: string; time: string } {
 
 export default function ChallengeDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { session } = useAuth();
   const { locale, colors } = useAppPreferences();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const { showToast } = useToast();
@@ -79,9 +81,11 @@ export default function ChallengeDetailsScreen() {
   const [working, setWorking] = useState(false);
 
   const load = useCallback(async () => {
-    if (!id) return;
+    if (!id || !session) return;
     setLoading(true);
     setLoadError(false);
+    setChallenge(null);
+    setTeams([]);
     try {
       const [detail, filters, myTeams, directory] = await Promise.all([
         loadTeamChallengeDetails(id),
@@ -114,7 +118,7 @@ export default function ChallengeDetailsScreen() {
     } finally {
       setLoading(false);
     }
-  }, [copy.challengeLoadError, id, showToast]);
+  }, [copy.challengeLoadError, id, session, showToast]);
 
   useEffect(() => {
     const task = setTimeout(() => void load(), 0);

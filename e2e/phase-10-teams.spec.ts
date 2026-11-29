@@ -20,7 +20,13 @@ test('team directory is available to guests without mobile overflow', async ({ p
 });
 
 test('team details require an authenticated profile', async ({ page }) => {
+  const privateRequests: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.includes('/rpc/get_team_details')) privateRequests.push(url.pathname);
+  });
   await page.goto('/teams/private-team');
   await expect(page).toHaveURL(/\/sign-in\?returnTo=%2Fteams%2Fprivate-team$/);
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  expect(privateRequests).toEqual([]);
 });

@@ -15,7 +15,7 @@
         "expo-router",
         {
           "asyncRoutes": {
-            "web": false
+            "web": true
           },
           "headers": {
             "Cache-Control": "no-store",
@@ -239,7 +239,7 @@
     "extra": {
       "router": {
         "asyncRoutes": {
-          "web": false
+          "web": true
         },
         "headers": {
           "Cache-Control": "no-store",

@@ -291,3 +291,32 @@ test('a failed games request shows an error with a working retry', async ({ page
   await alert.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByTestId('home-rail-card')).toHaveCount(2);
 });
+
+test('starts home account requests with discovery and avoids duplicate unread counts', async ({ page }) => {
+  let discoverySettled = false;
+  let personalRequestStartedEarly = false;
+  let unreadRequests = 0;
+  await signIn(page, 'dark');
+  page.on('request', (request) => {
+    if (
+      request.method() === 'HEAD' &&
+      new URL(request.url()).pathname.endsWith('/inbox_notifications')
+    ) {
+      unreadRequests += 1;
+    }
+  });
+  await page.route('**/rest/v1/match_discovery**', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    discoverySettled = true;
+    await route.fulfill(json(others));
+  });
+  await page.route('**/rest/v1/match_participants**', async (route) => {
+    personalRequestStartedEarly = !discoverySettled;
+    await route.fulfill(json([]));
+  });
+
+  await page.goto('/home');
+  await expect(page.getByTestId('home-rail-card')).toHaveCount(2);
+  expect(personalRequestStartedEarly).toBe(true);
+  expect(unreadRequests).toBe(1);
+});

@@ -1,0 +1,27 @@
+{
+  "profile": {
+    "latencyMs": 20,
+    "downloadMbps": 50,
+    "uploadMbps": 10,
+    "cpuThrottle": 1
+  },
+  "routes": {
+    "sign-in": {
+      "finalPath": "/sign-in",
+      "ttfb": 24.5,
+      "fcp": 500,
+      "lcp": 0,
+      "lcpTarget": "",
+      "cls": 0,
+      "inp": 16,
+      "load": 445.7,
+      "kb": 1850,
+      "jsKb": 1715,
+      "imgKb": 96,
+      "fontKb": 0,
+      "requests": 10,
+      "apiCalls": 0,
+      "dupeApiCalls": 0
+    }
+  }
+}

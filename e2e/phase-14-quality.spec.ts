@@ -24,7 +24,7 @@ for (const theme of ['Dark', 'Light'] as const) {
     test(`phase 14 ${theme}/${locale} screen and accessibility review`, async ({
       page,
     }, testInfo) => {
-      test.setTimeout(480_000);
+      test.setTimeout(120_000);
       test.skip(
         testInfo.project.name !== 'desktop-chromium',
         'The complete viewport matrix runs once.',
@@ -42,18 +42,12 @@ for (const theme of ['Dark', 'Light'] as const) {
       await page.addInitScript(
         (value) => {
           localStorage.setItem('one-more.theme', value.theme);
-          // The page control switches to the opposite locale, so seed it predictably.
-          localStorage.setItem('one-more.locale', value.locale === 'en' ? 'el' : 'en');
+          localStorage.setItem('one-more.locale', value.locale);
         },
         { theme: theme.toLowerCase(), locale },
       );
       await page.goto('/');
       await expect(page.locator('html')).toHaveCSS('color-scheme', theme.toLowerCase());
-      await page
-        .getByRole('button', {
-          name: locale === 'en' ? 'Language: English' : 'Language: Ελληνικά',
-        })
-        .click();
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
 
       for (const viewport of viewports) {
@@ -68,21 +62,8 @@ for (const theme of ['Dark', 'Light'] as const) {
           }
           await expect(page).toHaveTitle(/ONE MORE\./);
           await expect(page.locator('html')).toHaveAttribute('lang', locale);
-          if (screen.path === '/home' && viewport.width <= 375) {
-            const mobileNavigation = page.locator('#app-mobile-nav');
-            await expect(
-              mobileNavigation.getByRole('link', {
-                name: locale === 'en' ? 'Explore' : 'Αγώνες',
-                exact: true,
-              }),
-            ).toBeVisible();
-            await expect(
-              mobileNavigation.getByRole('link', {
-                name: locale === 'en' ? 'Create' : 'Δημιουργία',
-                exact: true,
-              }),
-            ).toBeVisible();
-          }
+          // Private paths correctly redirect this signed-out visual matrix to auth.
+          // Authenticated mobile tab navigation is covered by performance-navigation.spec.ts.
           const dimensions = await page.evaluate(() => ({
             viewport: window.innerWidth,
             document: document.documentElement.scrollWidth,
@@ -146,7 +127,7 @@ for (const theme of ['Dark', 'Light'] as const) {
           if (screen.path === '/explore') {
             const preferences = page
               .getByRole('button', {
-                name: locale === 'en' ? 'Language: English' : 'Γλώσσα: English',
+                name: locale === 'en' ? 'Language: English' : 'Γλώσσα: Ελληνικά',
               })
               .first();
             const box = await preferences.boundingBox();

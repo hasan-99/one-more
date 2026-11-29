@@ -37,6 +37,7 @@ export default defineConfig({
     command: 'npm run build:web && npx expo serve --port 8090',
     env: {
       ...process.env,
+      ONE_MORE_LOCAL_HTTP_E2E: '1',
       NODE_OPTIONS: [process.env.NODE_OPTIONS, '--max-old-space-size=6144']
         .filter(Boolean)
         .join(' '),

@@ -77,3 +77,60 @@ test('keyboard users can skip the navigation and reach every main section', asyn
   }
   await expect(page.getByRole('navigation').first()).toBeVisible();
 });
+
+test('authenticated navigation renders while custom fonts are still loading', async ({ page }) => {
+  await signedIn(page);
+  await page.route('**/*.ttf', (route) => route.abort());
+  await page.goto('/home');
+  await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
+});
+
+test('Explore virtualizes the match feed and keeps its paginated load-more flow', async ({ page }) => {
+  await signedIn(page);
+  let matchPage = 0;
+  const matchRow = (index: number) => ({
+    id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
+    title: `Game ${index}`,
+    side_size: 5,
+    city_id: 'c-1',
+    city_name_en: 'Nicosia',
+    city_name_el: 'Λευκωσία',
+    area_id: 'a-1',
+    area_name_en: 'Aglantzia',
+    area_name_el: 'Αγλαντζιά',
+    venue_display_name: 'Arena',
+    venue_address: 'Nicosia',
+    starts_at: new Date(Date.now() + (index + 1) * 86_400_000).toISOString(),
+    duration_minutes: 90,
+    skill_level: null,
+    price_eur: 5,
+    capacity: 10,
+    active_players: 6,
+    free_spots: 4,
+    open_positions: [],
+    notes: null,
+    booking_status: 'not_booked',
+    is_organizer: false,
+    created_at: new Date().toISOString(),
+  });
+  await page.route('**/rest/v1/match_discovery**', async (route) => {
+    const nextPage = matchPage > 0;
+    matchPage += 1;
+    const rows = nextPage ? [matchRow(10)] : Array.from({ length: 10 }, (_, i) => matchRow(i));
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'content-range': `${nextPage ? '10-10' : '0-9'}/*` },
+      body: JSON.stringify(rows),
+    });
+  });
+
+  await page.goto('/explore');
+  await expect(page.getByRole('link', { name: /Game 0/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Game 4/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Game 5/ })).toHaveCount(0);
+  const loadMore = page.getByRole('button', { name: 'Load more games' });
+  await loadMore.scrollIntoViewIfNeeded();
+  await loadMore.click();
+  await expect(page.getByText('11 games found')).toBeVisible();
+});
