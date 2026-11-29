@@ -179,6 +179,32 @@ test('challenges list shows face-off cards, stickers and a format filter', async
   });
 });
 
+test('private challenge controls can be retried after private data fails', async ({ page }) => {
+  await seedSession(page);
+  await mockRpc(page, 'list_team_directory', []);
+  await mockRpc(page, 'list_team_challenges', []);
+  let teamReads = 0;
+  await page.route('**/rest/v1/rpc/get_my_teams', (route) => {
+    teamReads += 1;
+    return route.fulfill(
+      teamReads === 1
+        ? {
+            status: 503,
+            contentType: 'application/json',
+            body: JSON.stringify({ message: 'offline' }),
+          }
+        : { status: 200, contentType: 'application/json', body: JSON.stringify([myTeam]) },
+    );
+  });
+
+  await page.goto('/challenges');
+  await expect(page.getByRole('button', { name: 'Retry challenges' })).toBeVisible();
+  await expect(page.getByLabel('Post a challenge')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Retry challenges' }).click();
+  await expect(page.getByLabel('Post a challenge')).toBeVisible();
+  expect(teamReads).toBe(2);
+});
+
 test('challenges empty state offers to post one', async ({ page }) => {
   await seedSession(page);
   await mockRpc(page, 'get_my_teams', [myTeam]);

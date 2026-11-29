@@ -4,6 +4,8 @@
 import { chromium } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 
+import { aggregateDuplicateApiRoutes } from './metrics.mjs';
+
 const label = process.argv[2] ?? 'run';
 const base = process.env.PERF_BASE ?? 'http://127.0.0.1:8090';
 const RUNS = Number(process.env.PERF_RUNS ?? 3);
@@ -276,7 +278,7 @@ for (const p of pages) {
     requests: pick('reqs'),
     apiCalls: pick('apiCalls'),
     dupeApiCalls: pick('dupeApiCalls'),
-    duplicateApiRoutes: runs[0].duplicateApiRoutes,
+    duplicateApiRoutes: aggregateDuplicateApiRoutes(runs),
   };
   console.log(p[0].padEnd(14), JSON.stringify(out[p[0]]));
 }

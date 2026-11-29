@@ -35,6 +35,7 @@ export default function ChallengesScreen() {
   const [format, setFormat] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [privateLoadError, setPrivateLoadError] = useState(false);
   const privateLoadSequence = useRef(0);
 
   const loadPublic = useCallback(async () => {
@@ -57,9 +58,10 @@ export default function ChallengesScreen() {
 
   const loadPrivate = useCallback(async () => {
     const requestSequence = ++privateLoadSequence.current;
+    setCaptainOf([]);
+    setCanPost(false);
+    setPrivateLoadError(false);
     if (!userId) {
-      setCaptainOf([]);
-      setCanPost(false);
       return;
     }
     try {
@@ -71,8 +73,10 @@ export default function ChallengesScreen() {
       const captained = mine.filter((team) => team.role === 'captain');
       setCaptainOf(captained.map((team) => team.teamId));
       setCanPost(complete && captained.length > 0);
+      setPrivateLoadError(false);
     } catch {
       if (requestSequence !== privateLoadSequence.current) return;
+      setPrivateLoadError(true);
       showToast(copy.challengeLoadError, 'error');
     }
   }, [copy.challengeLoadError, showToast, userId]);
@@ -147,6 +151,15 @@ export default function ChallengesScreen() {
         </Pressable>
       ) : (
         <>
+          {userId && privateLoadError ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void loadPrivate()}
+              style={styles.retry}
+            >
+              <Text style={styles.retryText}>{copy.challengeRetry}</Text>
+            </Pressable>
+          ) : null}
           {challenges.length > 0 ? (
             <View accessibilityRole="radiogroup" style={styles.chips}>
               {[null, ...formats].map((value) => {

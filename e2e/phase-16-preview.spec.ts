@@ -219,6 +219,79 @@ test('sign-in renders before the deferred Supabase client bundle is ready', asyn
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeEnabled();
 });
 
+test('a stalled Supabase client load shows a retryable auth error', async ({ page }) => {
+  const user = {
+    id: 'e5ad5d98-0ea0-49c6-9440-e0c52ffcf1f6',
+    aud: 'authenticated',
+    role: 'authenticated',
+    email: 'retry@example.invalid',
+    email_confirmed_at: '2026-01-01T00:00:00Z',
+    app_metadata: {},
+    user_metadata: {},
+    identities: [],
+    created_at: '2026-01-01T00:00:00Z',
+    updated_at: '2026-01-01T00:00:00Z',
+  };
+  let releaseClientBundle!: () => void;
+  let clientBundleRequested = false;
+  const clientBundleGate = new Promise<void>((resolve) => {
+    releaseClientBundle = resolve;
+  });
+  await page.clock.install();
+  await page.route('**/auth/v1/token**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'X-Supabase-Api-Version': '2024-01-01' },
+      body: JSON.stringify({
+        access_token: 'mock-access-token',
+        refresh_token: 'mock-refresh-token',
+        expires_in: 3600,
+        token_type: 'bearer',
+        user,
+      }),
+    }),
+  );
+  await page.route('**/rest/v1/**', (route) => {
+    const pathname = new URL(route.request().url()).pathname;
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(pathname.endsWith('/profiles') ? { onboarding_complete: true } : []),
+    });
+  });
+  await page.route('**/*.js', async (route) => {
+    const response = await route.fetch();
+    const body = await response.body();
+    if (body.includes(Buffer.from('GoTrueClient'))) {
+      clientBundleRequested = true;
+      await clientBundleGate;
+    }
+    await route.fulfill({ response, body });
+  });
+
+  const navigation = page.goto('/sign-in?returnTo=%2Fhome');
+  try {
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+    await expect.poll(() => clientBundleRequested).toBe(true);
+    await page.clock.fastForward(15_001);
+    await expect(
+      page.getByRole('heading', { name: 'Your session could not be checked. Reload and try again.' }),
+    ).toBeVisible();
+  } finally {
+    releaseClientBundle();
+  }
+  await navigation;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByLabel('Email address')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeEnabled();
+  await page.getByLabel('Email address').fill(user.email);
+  await page.getByLabel('Password').fill('safe-password-123');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL(/\/home$/, { timeout: 10_000 });
+  await expect(page.getByRole('heading', { name: 'The pitch is waiting.' })).toBeVisible();
+});
+
 test('public privacy content and response headers are bilingual and explicit', async ({
   page,
 }, testInfo) => {
