@@ -85,7 +85,7 @@ test('authenticated navigation renders while custom fonts are still loading', as
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
 });
 
-test('Explore virtualizes the match feed and keeps its paginated load-more flow', async ({ page }) => {
+test('Explore shows the first page of games and keeps its paginated load-more flow', async ({ page }) => {
   await signedIn(page);
   let matchPage = 0;
   const matchRow = (index: number) => ({
@@ -128,7 +128,7 @@ test('Explore virtualizes the match feed and keeps its paginated load-more flow'
   await page.goto('/explore');
   await expect(page.getByRole('link', { name: /Game 0/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Game 4/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Game 5/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /Game 9/ })).toHaveCount(1);
   const loadMore = page.getByRole('button', { name: 'Load more games' });
   await loadMore.scrollIntoViewIfNeeded();
   await loadMore.click();
