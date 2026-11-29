@@ -46,7 +46,7 @@ export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
         {
           heading: 'Your rights and how to delete your data',
           paragraphs: [
-            'You can access and correct your profile in the app (Profile), export or ask about your data by email, restrict or object to processing, withdraw consent for emails (Settings) and delete your account in the app (Settings → Delete my account). You can also ask for deletion on our public page: /delete-account.',
+            'You can access and correct your profile in the app (Profile), export or ask about your data by email, restrict or object to processing, withdraw consent for emails (Settings) and delete your account in the app (Profile → Account → Request account deletion, or Settings → Delete my account; you then read what is deleted, tick the box and tap Confirm deletion). You can also ask for deletion on our public page: /delete-account.',
             'Write to {email} for any privacy request; we answer within 30 days. You may complain to the Office of the Commissioner for Personal Data Protection of Cyprus (dataprotection.gov.cy).',
           ],
         },
@@ -109,7 +109,7 @@ export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
         {
           heading: 'Τα δικαιώματά σου και πώς διαγράφεις τα δεδομένα σου',
           paragraphs: [
-            'Μπορείς να δεις και να διορθώσεις το προφίλ σου στην εφαρμογή (Προφίλ), να ζητήσεις πρόσβαση ή αντίγραφο των δεδομένων σου με email, να περιορίσεις ή να αντιταχθείς στην επεξεργασία, να αποσύρεις τη συγκατάθεση για email (Ρυθμίσεις) και να διαγράψεις τον λογαριασμό σου στην εφαρμογή (Ρυθμίσεις → Διαγραφή λογαριασμού). Μπορείς επίσης να ζητήσεις διαγραφή στη δημόσια σελίδα: /delete-account.',
+            'Μπορείς να δεις και να διορθώσεις το προφίλ σου στην εφαρμογή (Προφίλ), να ζητήσεις πρόσβαση ή αντίγραφο των δεδομένων σου με email, να περιορίσεις ή να αντιταχθείς στην επεξεργασία, να αποσύρεις τη συγκατάθεση για email (Ρυθμίσεις) και να διαγράψεις τον λογαριασμό σου στην εφαρμογή (Προφίλ → Λογαριασμός → Διαγραφή λογαριασμού ή Ρυθμίσεις → Διαγραφή λογαριασμού· μετά διαβάζεις τι διαγράφεται, επιλέγεις το πλαίσιο και πατάς Επιβεβαίωση διαγραφής). Μπορείς επίσης να ζητήσεις διαγραφή στη δημόσια σελίδα: /delete-account.',
             'Γράψε στο {email} για κάθε αίτημα απορρήτου· απαντάμε εντός 30 ημερών. Μπορείς να υποβάλεις καταγγελία στο Γραφείο Επιτρόπου Προστασίας Δεδομένων Προσωπικού Χαρακτήρα Κύπρου (dataprotection.gov.cy).',
           ],
         },
@@ -278,7 +278,7 @@ export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
         {
           heading: 'Privacy requests and account deletion',
           paragraphs: [
-            'Delete your account any time in the app: Settings → Delete my account. If you cannot open the app, see /delete-account. For access, correction or other data requests email {email}.',
+            'Delete your account any time in the app: Profile → Account → Request account deletion (or Settings → Delete my account), then tick the box and tap Confirm deletion. If you cannot open the app, see /delete-account. For access, correction or other data requests email {email}.',
           ],
         },
         {
@@ -314,7 +314,7 @@ export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
         {
           heading: 'Αιτήματα απορρήτου και διαγραφή λογαριασμού',
           paragraphs: [
-            'Διέγραψε τον λογαριασμό σου οποτεδήποτε στην εφαρμογή: Ρυθμίσεις → Διαγραφή λογαριασμού. Αν δεν μπορείς να ανοίξεις την εφαρμογή, δες /delete-account. Για πρόσβαση, διόρθωση ή άλλα αιτήματα δεδομένων στείλε email στο {email}.',
+            'Διέγραψε τον λογαριασμό σου οποτεδήποτε στην εφαρμογή: Προφίλ → Λογαριασμός → Διαγραφή λογαριασμού (ή Ρυθμίσεις → Διαγραφή λογαριασμού), μετά επίλεξε το πλαίσιο και πάτα Επιβεβαίωση διαγραφής. Αν δεν μπορείς να ανοίξεις την εφαρμογή, δες /delete-account. Για πρόσβαση, διόρθωση ή άλλα αιτήματα δεδομένων στείλε email στο {email}.',
           ],
         },
         {
@@ -341,7 +341,7 @@ export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
         {
           heading: 'In the app (immediate)',
           paragraphs: [
-            'Open ONE MORE, sign in, go to Settings and tap “Delete my account”, then confirm. Your account is deleted right away.',
+            'Open ONE MORE, sign in, go to Profile → Account and tap “Request account deletion” (or Settings → “Delete my account”). Read what will be deleted, tick “I understand…” and tap “Confirm deletion”. Your account is deleted right away.',
           ],
         },
         {
@@ -373,7 +373,7 @@ export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
         {
           heading: 'Στην εφαρμογή (άμεσα)',
           paragraphs: [
-            'Άνοιξε το ONE MORE, συνδέσου, πήγαινε στις Ρυθμίσεις και πάτησε «Διαγραφή λογαριασμού», μετά επιβεβαίωσε. Ο λογαριασμός διαγράφεται αμέσως.',
+            'Άνοιξε το ONE MORE, συνδέσου, πήγαινε στο Προφίλ → Λογαριασμός και πάτησε «Διαγραφή λογαριασμού» (ή Ρυθμίσεις → «Διαγραφή λογαριασμού»). Διάβασε τι θα διαγραφεί, επίλεξε το «Καταλαβαίνω…» και πάτησε «Επιβεβαίωση διαγραφής». Ο λογαριασμός διαγράφεται αμέσως.',
           ],
         },
         {

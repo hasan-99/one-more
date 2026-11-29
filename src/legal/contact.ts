@@ -5,4 +5,4 @@
 export const supportEmail = process.env.EXPO_PUBLIC_SUPPORT_EMAIL?.trim() || null;
 export const developerName = process.env.EXPO_PUBLIC_DEVELOPER_NAME?.trim() || 'ONE MORE';
 export const developerAddress = process.env.EXPO_PUBLIC_DEVELOPER_ADDRESS?.trim() || null;
-export const legalUpdated = '2026-11-28';
+export const legalUpdated = '2026-11-29';

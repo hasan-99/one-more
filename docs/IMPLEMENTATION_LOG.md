@@ -2417,3 +2417,11 @@
 - **Change:** `src/auth/account-deletion-exit.ts` (small flag set by the deletion page before it leaves; cleared once a session exists). The private layout sends a signed-out visitor to `/` when the flag is set, and to sign-in otherwise (unchanged for normal sign-out).
 - **Checks:** tsc PASS, eslint PASS, vitest 73 PASS, `store-compliance.spec.ts` PASS on desktop + mobile (including the deletion test), phase-02, phase-03-auth, page-cache-refresh, profile-reference, home and greek-buttons: 56 passed, 4 skipped, 0 failed.
 - **Not verified:** real device; real deletion against the live database.
+
+### 2026-11-29 — Store compliance audit (Phase 18 follow-up)
+- **Report:** `docs/reports/store-compliance-audit-2026-11-29.md` (issues, fixes, manual steps, checklist).
+- **Fixed:** deletion steps in policy/terms/public deletion page now match the in-app flow (EN + EL; pages and `legal/*` regenerated, stale `legal/*.md` refreshed); Play Data safety table made consistent with Apple labels (approximate location, diagnostics, device IDs); export-compliance note corrected (session encrypted with AES-GCM; owner decision); policy date bumped.
+- **Checked, no change:** `npm audit` 0, no secrets tracked, permissions, Android target 36, icons, fonts (OFL, subsetted), UGC safeguards, no payments/ads.
+- **Tried and reverted:** Inter for Greek display text (made Home text cut in the Greek audit); `expo-status-bar` removal (expo-router imports it).
+- **Checks:** tsc PASS, eslint PASS, vitest 73 PASS, build:web PASS, store-compliance + greek-buttons + phase-02 + profile-reference 32 passed / 4 skipped / 0 failed; earlier run of the other app specs 165 passed (3 greek-buttons failures were from the reverted font change).
+- **Not verified:** real devices, console forms, live GitHub Pages (blocked here). Public pages must be pushed to go live.
