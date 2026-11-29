@@ -1,6 +1,7 @@
 import type { Tables } from '@/lib/database.types';
 import { loadAreaRows, loadCityRows } from '@/lib/reference-data';
 import { getSupabaseClient } from '@/lib/supabase';
+import { invalidateScreenCache } from '@/lib/screen-cache';
 
 import type { ProfileInput } from './profile-validation';
 
@@ -80,6 +81,9 @@ export async function saveProfile(userId: string, input: ProfileInput): Promise<
     })
     .eq('user_id', userId);
   if (preferencesError) throw preferencesError;
+  invalidateScreenCache(`private:${userId}:profile`);
+  invalidateScreenCache(`private:${userId}:home`);
+  invalidateScreenCache('private:');
 }
 
 export async function saveNotificationPreferences(
@@ -99,6 +103,8 @@ export async function saveNotificationPreferences(
     .update(values)
     .eq('user_id', userId);
   if (error) throw error;
+  invalidateScreenCache(`private:${userId}:profile`);
+  invalidateScreenCache('private:');
 }
 
 export async function getNotificationPreferences(

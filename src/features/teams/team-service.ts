@@ -1,6 +1,7 @@
 import type { Json, Tables } from '@/lib/database.types';
 import { cachedRequest, clearRequestCache } from '@/lib/request-cache';
 import { getSupabaseClient } from '@/lib/supabase';
+import { invalidateScreenCache } from '@/lib/screen-cache';
 export { validateTeamInput } from './team-validation';
 
 export type TeamCity = Pick<Tables<'cities'>, 'id' | 'name_en' | 'name_el'>;
@@ -85,8 +86,15 @@ const crestColors: readonly string[] = [
 
 const teamDirectoryTtlMs = 20_000;
 
-function invalidateTeamDirectory(): void {
+export function clearTeamDirectoryCache(): void {
   clearRequestCache('team-directory');
+}
+
+function invalidateTeamDirectory(): void {
+  clearTeamDirectoryCache();
+  invalidateScreenCache('public:teams');
+  invalidateScreenCache('public:challenges');
+  invalidateScreenCache('private:');
 }
 
 function parseCrest(
@@ -325,6 +333,7 @@ export async function inviteTeamMember(teamId: string, userId: string): Promise<
     p_invited_user_id: userId,
   });
   if (error) throw error;
+  invalidateTeamDirectory();
 }
 
 export async function respondTeamInvite(
@@ -361,6 +370,7 @@ export async function transferTeamCaptain(teamId: string, userId: string): Promi
     p_new_captain_user_id: userId,
   });
   if (error) throw error;
+  invalidateTeamDirectory();
 }
 
 export async function revokeTeamInvite(teamId: string, inviteId: string): Promise<void> {
@@ -369,4 +379,5 @@ export async function revokeTeamInvite(teamId: string, inviteId: string): Promis
     p_invite_id: inviteId,
   });
   if (error) throw error;
+  invalidateTeamDirectory();
 }

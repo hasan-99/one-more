@@ -1,4 +1,6 @@
 export const el = {
+  appRefreshing: 'Ανανέωση',
+  appRefreshError: 'Δεν έγινε ανανέωση. Τραβήξτε προς τα κάτω για νέα προσπάθεια.',
   eyebrow: 'ΠΟΔΟΣΦΑΙΡΟ, ΟΠΩΣ ΣΟΥ ΑΡΕΣΕΙ',
   heroLineOne: 'Ο αγώνας σου',
   heroLineTwo: 'ξεκινά εδώ.',

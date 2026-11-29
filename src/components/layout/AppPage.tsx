@@ -1,6 +1,6 @@
 import { Link, type Href } from 'expo-router';
-import type { PropsWithChildren, ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type PropsWithChildren, type ReactNode } from 'react';
+import { ActivityIndicator, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, type NativePointerEvent, type NativeSyntheticEvent, type NativeTouchEvent } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { BackButton } from '@/components/layout/BackButton';
@@ -13,6 +13,8 @@ export function AppPage({
   description,
   heading: customHeading,
   backHref,
+  refreshing = false,
+  onRefresh,
   children,
 }: PropsWithChildren<{
   title: string;
@@ -21,14 +23,21 @@ export function AppPage({
   heading?: ReactNode;
   /** Shows a back button above the heading; used when the page is opened from another page. */
   backHref?: Href;
+  refreshing?: boolean;
+  onRefresh?: () => void | Promise<unknown>;
 }>) {
   const { colors, locale } = useAppPreferences();
   const styles = makeStyles(colors);
   return (
-    <ScrollView
+    <PullToRefreshScrollView
       style={{ flex: 1, backgroundColor: colors.background }}
       contentContainerStyle={styles.page}
       showsVerticalScrollIndicator={false}
+      refreshing={refreshing}
+      onRefresh={onRefresh}
+      refreshColor={colors.accentText}
+      refreshLabel={translations[locale].appRefreshing}
+      refreshErrorLabel={translations[locale].appRefreshError}
     >
       <View style={styles.content}>
         {backHref ? <BackButton fallback={backHref} /> : null}
@@ -53,8 +62,107 @@ export function AppPage({
         )}
         {children}
       </View>
+    </PullToRefreshScrollView>
+  );
+}
+
+export function PullToRefreshScrollView({
+  refreshing,
+  onRefresh,
+  refreshColor,
+  refreshLabel,
+  refreshErrorLabel,
+  children,
+  ...props
+}: ComponentProps<typeof ScrollView> & {
+  refreshing: boolean;
+  onRefresh?: () => void | Promise<unknown>;
+  refreshColor: string;
+  refreshLabel: string;
+  refreshErrorLabel: string;
+}) {
+  const startY = useRef<number | null>(null);
+  const scrollY = useRef(0);
+  const [refreshFailed, setRefreshFailed] = useState(false);
+  const handleRefresh = useCallback(async () => {
+    if (!onRefresh) return;
+    try {
+      const result = await onRefresh();
+      const failed = result === false || (Array.isArray(result) && result.some((item) => item === false));
+      setRefreshFailed(failed);
+    } catch {
+      setRefreshFailed(true);
+    }
+  }, [onRefresh]);
+  const refreshRef = useRef(handleRefresh);
+  useEffect(() => {
+    refreshRef.current = handleRefresh;
+  }, [handleRefresh]);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !onRefresh) return;
+    let startY: number | null = null;
+    const isPageScroll = (event: Event) => event.target instanceof Element && Boolean(event.target.closest('[data-testid="pull-to-refresh-scrollview"]'));
+    const start = (event: Event) => {
+      if (!isPageScroll(event)) return;
+      startY = (event as globalThis.PointerEvent).clientY;
+    };
+    const finish = (event: Event) => {
+      if (!isPageScroll(event) || startY === null) return;
+      const distance = (event as globalThis.PointerEvent).clientY - startY;
+      startY = null;
+      if (scrollY.current <= 1 && distance > 72 && !refreshing) void refreshRef.current();
+    };
+    document.addEventListener('pointerdown', start, true);
+    document.addEventListener('pointerup', finish, true);
+    return () => {
+      document.removeEventListener('pointerdown', start, true);
+      document.removeEventListener('pointerup', finish, true);
+    };
+  }, [onRefresh, refreshing]);
+  const endRefresh = (event: NativeSyntheticEvent<NativeTouchEvent>) => {
+    if (Platform.OS !== 'web' || startY.current === null) return;
+    const distance = touchPageY(event.nativeEvent) - startY.current;
+    startY.current = null;
+    if (scrollY.current <= 1 && distance > 72 && !refreshing) void handleRefresh();
+  };
+  return (
+    <ScrollView
+      {...props}
+      testID={props.testID ?? 'pull-to-refresh-scrollview'}
+      refreshControl={onRefresh && Platform.OS !== 'web' ? <RefreshControl refreshing={refreshing} onRefresh={() => void handleRefresh()} tintColor={refreshColor} colors={[refreshColor]} /> : undefined}
+      onScroll={(event) => {
+        scrollY.current = event.nativeEvent.contentOffset.y;
+        props.onScroll?.(event);
+      }}
+      scrollEventThrottle={16}
+      onTouchStart={(event) => {
+        if (Platform.OS === 'web' && scrollY.current <= 1) startY.current = touchPageY(event.nativeEvent);
+        props.onTouchStart?.(event);
+      }}
+      onTouchEnd={(event) => {
+        endRefresh(event);
+        props.onTouchEnd?.(event);
+      }}
+    >
+      {Platform.OS === 'web' && refreshing ? (
+        <View accessibilityRole="progressbar" accessibilityLabel={refreshLabel} style={{ alignItems: 'center', paddingVertical: 8 }}>
+          <ActivityIndicator size="small" color={refreshColor} />
+        </View>
+      ) : null}
+      {refreshFailed ? <Text accessibilityRole="alert" style={{ alignSelf: 'center', paddingVertical: 8, color: refreshColor }}>{refreshErrorLabel}</Text> : null}
+      {children}
     </ScrollView>
   );
+}
+
+export function touchPageY(event: NativeTouchEvent): number {
+  const touchEvent = event as NativeTouchEvent & { changedTouches?: ArrayLike<{ pageY?: number; clientY?: number }> };
+  const touch = touchEvent.changedTouches?.[0];
+  return touch?.pageY ?? touch?.clientY ?? event.pageY;
+}
+
+export function pointerPageY(event: NativePointerEvent): number {
+  return event.pageY;
 }
 
 export function AppCard({ children }: PropsWithChildren) {

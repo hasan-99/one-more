@@ -8,6 +8,7 @@ import {
 } from '@/features/teams/team-service';
 import type { Tables } from '@/lib/database.types';
 import { getSupabaseClient } from '@/lib/supabase';
+import { cachedRequest } from '@/lib/request-cache';
 
 import { pickNextGame, type HomeMatch } from './home-logic';
 
@@ -22,15 +23,17 @@ function toHomeMatches(rows: Tables<'match_discovery'>[] | null): HomeMatch[] {
 
 /** Upcoming published games, soonest first. Works signed out. */
 export async function loadHomeMatches(): Promise<HomeMatch[]> {
-  const { data, error } = await (await getSupabaseClient())
-    .from('match_discovery')
-    .select('*')
-    .gt('starts_at', new Date().toISOString())
-    .order('starts_at', { ascending: true })
-    .order('id', { ascending: true })
-    .limit(homeMatchLimit);
-  if (error) throw error;
-  return toHomeMatches(data);
+  return cachedRequest('home-matches', 0, async () => {
+    const { data, error } = await (await getSupabaseClient())
+      .from('match_discovery')
+      .select('*')
+      .gt('starts_at', new Date().toISOString())
+      .order('starts_at', { ascending: true })
+      .order('id', { ascending: true })
+      .limit(homeMatchLimit);
+    if (error) throw error;
+    return toHomeMatches(data);
+  });
 }
 
 export type HomePersonal = {

@@ -1,5 +1,12 @@
 import type { Json } from '@/lib/database.types';
 import { getSupabaseClient } from '@/lib/supabase';
+import { invalidateScreenCache } from '@/lib/screen-cache';
+
+function invalidateChallengePages(): void {
+  invalidateScreenCache('public:challenges');
+  invalidateScreenCache('private:');
+  invalidateScreenCache('public:home:games');
+}
 
 export type ChallengeWindowValue = { startsAt: string; endsAt: string };
 export type TeamChallenge = {
@@ -194,6 +201,7 @@ export async function createTeamChallenge(input: {
     p_windows,
   });
   if (error) throw error;
+  invalidateChallengePages();
   return data;
 }
 
@@ -206,6 +214,7 @@ export async function requestTeamChallenge(
     p_away_team_id: awayTeamId,
   });
   if (error) throw error;
+  invalidateChallengePages();
   return data;
 }
 
@@ -218,6 +227,7 @@ export async function respondChallengeRequest(
     p_decision: decision,
   });
   if (error) throw error;
+  invalidateChallengePages();
 }
 
 export async function withdrawChallengeRequest(requestId: string): Promise<void> {
@@ -225,6 +235,7 @@ export async function withdrawChallengeRequest(requestId: string): Promise<void>
     p_request_id: requestId,
   });
   if (error) throw error;
+  invalidateChallengePages();
 }
 
 export async function proposeChallengeMatch(input: {
@@ -242,6 +253,7 @@ export async function proposeChallengeMatch(input: {
     p_venue_address: input.venueAddress,
   });
   if (error) throw error;
+  invalidateChallengePages();
 }
 
 export async function confirmChallengeMatch(challengeId: string): Promise<string> {
@@ -249,6 +261,7 @@ export async function confirmChallengeMatch(challengeId: string): Promise<string
     p_challenge_id: challengeId,
   });
   if (error) throw error;
+  invalidateChallengePages();
   return data;
 }
 
@@ -257,4 +270,5 @@ export async function cancelTeamChallenge(challengeId: string): Promise<void> {
     p_challenge_id: challengeId,
   });
   if (error) throw error;
+  invalidateChallengePages();
 }

@@ -1,18 +1,19 @@
 import { router, type Href } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { useToast } from '@/components/toast/ToastProvider';
 import { AppPage } from '@/components/layout/AppPage';
 import { ChallengeCard } from '@/features/teams/ChallengeCard';
-import { listTeamChallenges, type TeamChallenge } from '@/features/teams/challenge-service';
+import { listTeamChallenges } from '@/features/teams/challenge-service';
 import { CaptainBadge, Crest as CrestArt, crestInitials } from '@/features/teams/TeamCrest';
 import { getProfileCompletion } from '@/features/profile/profile-service';
 import {
   listMyTeamInvites,
   listMyTeams,
   listTeamDirectory,
+  clearTeamDirectoryCache,
   respondTeamInvite,
   type MyTeam,
   type TeamCrestDesign,
@@ -22,63 +23,54 @@ import {
 import { translations } from '@/i18n';
 import { useAppPreferences } from '@/preferences/AppPreferencesProvider';
 import { SkeletonList } from '@/components/loading/Skeleton';
+import { useScreenResource } from '@/lib/screen-cache';
+
+type TeamsSnapshot = { directory: TeamDirectoryItem[]; teams: MyTeam[]; invites: TeamInvite[]; profileComplete: boolean };
 
 export default function TeamsScreen() {
   const { locale, colors } = useAppPreferences();
   const { session } = useAuth();
   const { showToast } = useToast();
   const copy = translations[locale];
-  const [directory, setDirectory] = useState<TeamDirectoryItem[]>([]);
-  const [teams, setTeams] = useState<MyTeam[]>([]);
-  const [invites, setInvites] = useState<TeamInvite[]>([]);
-  const [challenges, setChallenges] = useState<TeamChallenge[]>([]);
-  const [profileComplete, setProfileComplete] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setLoadError(false);
-    try {
-      const [publicTeams, personal] = await Promise.all([
-        listTeamDirectory(),
-        session
-          ? Promise.all([listMyTeams(), listMyTeamInvites(), getProfileCompletion(session.user.id)])
-          : Promise.resolve(null),
-      ]);
-      setDirectory(publicTeams);
-      if (personal) {
-        const [myTeams, myInvites, complete] = personal;
-        setTeams(myTeams);
-        setInvites(myInvites);
-        // The challenge preview is optional. Load it after the teams are visible so it cannot
-        // extend the page's first-content wait by another network round trip.
-        if (myTeams.some((team) => team.role === 'captain')) {
-          void listTeamChallenges()
-            .then(setChallenges)
-            .catch(() => setChallenges([]));
-        } else {
-          setChallenges([]);
-        }
-        setProfileComplete(complete);
-      } else {
-        setTeams([]);
-        setInvites([]);
-        setChallenges([]);
-        setProfileComplete(false);
-      }
-    } catch {
-      setLoadError(true);
-      showToast(copy.teamLoadError, 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [copy.teamLoadError, session, showToast]);
-
-  useEffect(() => {
-    const task = setTimeout(() => void load(), 0);
-    return () => clearTimeout(task);
-  }, [load]);
+  const [cityFilter, setCityFilter] = useState<string | null>(null);
+  const userId = session?.user.id ?? null;
+  const loadSnapshot = useCallback(async (): Promise<TeamsSnapshot> => {
+    const [directory, personal] = await Promise.all([
+      listTeamDirectory(),
+      userId
+        ? Promise.all([listMyTeams(), listMyTeamInvites(), getProfileCompletion(userId)])
+        : Promise.resolve(null),
+    ]);
+    return {
+      directory,
+      teams: personal?.[0] ?? [],
+      invites: personal?.[1] ?? [],
+      profileComplete: personal?.[2] ?? false,
+    };
+  }, [userId]);
+  const resource = useScreenResource(userId ? `private:${userId}:teams` : 'public:teams', loadSnapshot);
+  const data = resource.data;
+  const directory = data?.directory ?? [];
+  const teams = data?.teams ?? [];
+  const invites = data?.invites ?? [];
+  const profileComplete = data?.profileComplete ?? false;
+  const loading = resource.loading;
+  const loadError = resource.error && !data;
+  const load = async () => {
+    const ok = await resource.refresh();
+    if (!ok && !data) showToast(copy.teamLoadError, 'error');
+  };
+  const refreshTeams = async () => {
+    clearTeamDirectoryCache();
+    return Promise.all([resource.refresh(), challengeResource.refresh()]);
+  };
+  const loadChallenges = useCallback(() => listTeamChallenges(), []);
+  const isCaptain = data?.teams.some((team) => team.role === 'captain') ?? false;
+  const challengeResource = useScreenResource(
+    isCaptain && userId ? `private:${userId}:team-challenge-preview` : null,
+    loadChallenges,
+  );
+  const challenges = challengeResource.data ?? [];
 
   const respond = async (inviteId: string, decision: 'accept' | 'decline') => {
     try {
@@ -98,10 +90,8 @@ export default function TeamsScreen() {
   };
 
   const styles = makeStyles(colors);
-  const [cityFilter, setCityFilter] = useState<string | null>(null);
   const cityName = (team: TeamDirectoryItem | MyTeam) =>
     locale === 'el' ? team.cityNameEl : team.cityNameEn;
-  const isCaptain = teams.some((team) => team.role === 'captain');
   const myTeamIds = new Set(teams.map((team) => team.teamId));
   const openChallenges = challenges.filter(
     (challenge) => challenge.status === 'open' && !myTeamIds.has(challenge.homeTeamId),
@@ -117,6 +107,8 @@ export default function TeamsScreen() {
   return (
     <AppPage
       title={copy.appTeamsTitle}
+      refreshing={resource.refreshing}
+      onRefresh={refreshTeams}
       heading={
         <View style={styles.headWrap}>
           <View style={styles.headRow}>

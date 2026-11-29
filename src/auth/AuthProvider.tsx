@@ -11,6 +11,7 @@ import {
 } from 'react';
 
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
+import { clearPrivateScreenCache } from '@/lib/screen-cache';
 
 type AuthState = {
   session: Session | null;
@@ -31,9 +32,18 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
   const authEventVersion = useRef(0);
+  const cachedUserId = useRef<string | null>(null);
   const unsubscribeAuthListener = useRef<(() => void) | null>(null);
 
   const clearPasswordRecovery = useCallback(() => setIsPasswordRecovery(false), []);
+
+  useEffect(() => {
+    const nextUserId = session?.user.id ?? null;
+    if (cachedUserId.current !== nextUserId) {
+      clearPrivateScreenCache();
+      cachedUserId.current = nextUserId;
+    }
+  }, [session?.user.id]);
 
   const attachAuthListener = useCallback(
     (client: Awaited<ReturnType<typeof getSupabaseClient>>) => {

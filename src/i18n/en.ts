@@ -1,4 +1,6 @@
 export const en = {
+  appRefreshing: 'Refreshing',
+  appRefreshError: 'Could not refresh. Pull down to try again.',
   eyebrow: 'FOOTBALL, YOUR WAY',
   heroLineOne: 'Your game',
   heroLineTwo: 'starts here.',

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { clearRequestCache } from '@/lib/request-cache';
 import { clearUnreadCounts } from '@/features/notifications/unread-store';
+import { clearPrivateScreenCache } from '@/lib/screen-cache';
 import { getSupabaseClient } from '@/lib/supabase';
 
 export async function signUpWithPassword(
@@ -56,6 +57,7 @@ export async function setNewPassword(password: string) {
 /** Forgets everything this device cached about the signed-in user (memory cache + profile flag). */
 export async function clearLocalUserData(): Promise<void> {
   clearRequestCache();
+  clearPrivateScreenCache();
   clearUnreadCounts();
   try {
     const keys = await AsyncStorage.getAllKeys();

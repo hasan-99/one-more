@@ -1,5 +1,12 @@
 import type { Tables } from '@/lib/database.types';
 import { getSupabaseClient } from '@/lib/supabase';
+import { invalidateScreenCache } from '@/lib/screen-cache';
+
+function invalidateMatchPages(): void {
+  invalidateScreenCache('public:home:games');
+  invalidateScreenCache('public:explore:');
+  invalidateScreenCache('private:');
+}
 
 export type OwnJoinRequest = Pick<
   Tables<'match_participants'>,
@@ -38,16 +45,19 @@ export async function joinMatchWaitlist(
     p_position_code: positionCode || undefined,
   });
   if (error) throw error;
+  invalidateMatchPages();
 }
 
 export async function leaveMatchWaitlist(matchId: string): Promise<void> {
   const { error } = await (await getSupabaseClient()).rpc('leave_match_waitlist', { p_match_id: matchId });
   if (error) throw error;
+  invalidateMatchPages();
 }
 
 export async function leaveActiveMatch(matchId: string): Promise<void> {
   const { error } = await (await getSupabaseClient()).rpc('leave_match', { p_match_id: matchId });
   if (error) throw error;
+  invalidateMatchPages();
 }
 
 export async function answerWaitlistOffer(offerId: string, accept: boolean): Promise<void> {
@@ -56,6 +66,7 @@ export async function answerWaitlistOffer(offerId: string, accept: boolean): Pro
     ? await client.rpc('accept_waitlist_offer', { p_offer_id: offerId })
     : await client.rpc('decline_waitlist_offer', { p_offer_id: offerId });
   if (error) throw error;
+  invalidateMatchPages();
 }
 
 export async function loadOwnJoinRequest(
@@ -92,6 +103,7 @@ export async function requestMatchJoin(
     p_position_slot_id: positionSlotId ?? undefined,
   });
   if (error) throw error;
+  invalidateMatchPages();
   return data;
 }
 
@@ -104,6 +116,7 @@ export async function withdrawMatchJoinRequest(
     p_participant_id: participantId,
   });
   if (error) throw error;
+  invalidateMatchPages();
 }
 
 export async function reviewMatchJoinRequest(
@@ -118,5 +131,6 @@ export async function reviewMatchJoinRequest(
   });
   if (error) throw error;
   if (data !== 'active' && data !== 'rejected') throw new Error('unexpected_join_request_status');
+  invalidateMatchPages();
   return data;
 }

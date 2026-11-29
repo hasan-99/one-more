@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useState, type PropsWithChildren, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type PropsWithChildren, type ReactNode } from 'react';
 import {
   Animated,
+  ActivityIndicator,
   Easing,
   FlatList,
   Modal,
+  Platform,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -30,6 +33,7 @@ import { useAppPreferences } from '@/preferences/AppPreferencesProvider';
 import type { ThemeColors } from '@/theme/tokens';
 import { bodyFont, displayFont } from '@/theme/typography';
 import { SkeletonList } from '@/components/loading/Skeleton';
+import { useScreenResource, writeScreenCache } from '@/lib/screen-cache';
 
 const emptyFilters: MatchFilters = {
   cityId: null,
@@ -66,7 +70,6 @@ export default function ExploreScreen() {
   } | null>(null);
   const [priceText, setPriceText] = useState('');
   const [sheet, setSheet] = useState<Sheet>(null);
-  const [searchAttempt, setSearchAttempt] = useState(0);
   const [search, setSearch] = useState<SearchState>({
     key: '',
     items: [],
@@ -75,6 +78,7 @@ export default function ExploreScreen() {
     error: false,
   });
   const [loadingMore, setLoadingMore] = useState(false);
+  const [refreshError, setRefreshError] = useState(false);
 
   const parsedPrice = parseOptionalPrice(priceText);
   const dateRange = useMemo(() => {
@@ -99,10 +103,47 @@ export default function ExploreScreen() {
   const filterData = filterResult?.attempt === filterAttempt ? filterResult.data : null;
   const filterError = filterResult?.attempt === filterAttempt && filterResult.error;
   const invalidQuery = invalidDate || invalidPrice;
-  const loading = !invalidQuery && search.key !== queryKey;
-  const matches = loading || invalidQuery ? [] : search.items;
-  const hasMore = !loading && !invalidQuery && search.hasMore;
-  const loadError = !loading && !invalidQuery && search.error;
+  const loadFirstPage = useCallback(async () => ({ ...(await loadMatches(queryFilters, 0)), page: 0 }), [queryFilters]);
+  const resultResource = useScreenResource(invalidQuery ? null : `public:explore:${queryKey}`, loadFirstPage);
+  const baseResult = resultResource.data;
+  const activeSearch: SearchState = search.key === queryKey ? search : baseResult ? {
+    key: queryKey, items: baseResult.items, hasMore: baseResult.hasMore, page: baseResult.page, error: false,
+  } : { key: queryKey, items: [], hasMore: false, page: 0, error: resultResource.error };
+  const loading = !invalidQuery && !baseResult && resultResource.loading;
+  const matches = loading || invalidQuery ? [] : activeSearch.items;
+  const hasMore = !loading && !invalidQuery && activeSearch.hasMore;
+  const loadError = !loading && !invalidQuery && (activeSearch.error || resultResource.error);
+  const listScrollTop = useRef(0);
+  const refreshResource = resultResource.refresh;
+  const refreshSearch = useCallback(async () => {
+    setSearch({ key: '', items: [], hasMore: false, page: 0, error: false });
+    setRefreshError(false);
+    setRefreshError(!(await refreshResource()));
+  }, [refreshResource]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    let startY: number | null = null;
+    const start = (event: Event) => {
+      if (!(event.target instanceof Element) || !event.target.closest('[data-testid="explore-match-list"]')) return;
+      const pointer = event as globalThis.PointerEvent;
+      if (listScrollTop.current <= 1) startY = pointer.clientY;
+    };
+    const finish = (event: Event) => {
+      if (!(event.target instanceof Element) || !event.target.closest('[data-testid="explore-match-list"]')) return;
+      if (startY === null) return;
+      const pointer = event as globalThis.PointerEvent;
+      const distance = pointer.clientY - startY;
+      startY = null;
+      if (listScrollTop.current <= 1 && distance > 72 && !resultResource.refreshing) void refreshSearch();
+    };
+    document.addEventListener('pointerdown', start, true);
+    document.addEventListener('pointerup', finish, true);
+    return () => {
+      document.removeEventListener('pointerdown', start, true);
+      document.removeEventListener('pointerup', finish, true);
+    };
+  }, [refreshSearch, resultResource.refreshing]);
   const selectedArea = filterData?.areas.find((area) => area.id === filters.areaId);
   const moreFilterCount =
     Number(Boolean(filters.cityId)) +
@@ -137,49 +178,17 @@ export default function ExploreScreen() {
     };
   }, [filterAttempt]);
 
-  useEffect(() => {
-    let active = true;
-    void (async () => {
-      if (invalidQuery) return;
-      try {
-        const result = await loadMatches(queryFilters, 0);
-        if (active) {
-          setSearch({
-            key: queryKey,
-            items: result.items,
-            hasMore: result.hasMore,
-            page: 0,
-            error: false,
-          });
-        }
-      } catch {
-        if (active) setSearch({ key: queryKey, items: [], hasMore: false, page: 0, error: true });
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [invalidQuery, queryFilters, queryKey, searchAttempt]);
-
   const loadNextPage = async () => {
     if (!hasMore || loadingMore || loading) return;
-    const nextPage = search.page + 1;
+    const nextPage = activeSearch.page + 1;
     setLoadingMore(true);
     try {
       const result = await loadMatches(queryFilters, nextPage);
-      setSearch((current) =>
-        current.key !== queryKey
-          ? current
-          : {
-              ...current,
-              items: [...current.items, ...result.items],
-              hasMore: result.hasMore,
-              page: nextPage,
-              error: false,
-            },
-      );
+      const updated = { ...activeSearch, items: [...activeSearch.items, ...result.items], hasMore: result.hasMore, page: nextPage, error: false };
+      setSearch(updated);
+      writeScreenCache(`public:explore:${queryKey}`, { items: updated.items, hasMore: updated.hasMore, page: updated.page }, false);
     } catch {
-      setSearch((current) => (current.key === queryKey ? { ...current, error: true } : current));
+      setSearch({ ...activeSearch, error: true });
     } finally {
       setLoadingMore(false);
     }
@@ -201,6 +210,11 @@ export default function ExploreScreen() {
 
   const listHeader = (
     <View style={styles.content}>
+      {Platform.OS === 'web' && resultResource.refreshing ? (
+        <View accessibilityRole="progressbar" accessibilityLabel={copy.appRefreshing} style={{ alignItems: 'center', paddingVertical: 8 }}>
+          <ActivityIndicator size="small" color={colors.accentText} />
+        </View>
+      ) : null}
       <Rise style={styles.heading}>
         <Text accessibilityRole="header" style={styles.title}>
           {copy.matchListTitleLead}
@@ -287,7 +301,7 @@ export default function ExploreScreen() {
     <View accessibilityRole="alert" style={styles.listState}>
       <View style={styles.emptyBox}>
         <Text style={styles.emptyTitle}>{copy.matchLoadError}</Text>
-        <LimeButton label={copy.matchRetry} onPress={() => setSearchAttempt((attempt) => attempt + 1)} />
+        <LimeButton label={copy.matchRetry} onPress={refreshSearch} />
       </View>
     </View>
   ) : (
@@ -323,7 +337,18 @@ export default function ExploreScreen() {
 
   return (
     <View style={styles.root}>
+      {refreshError && !resultResource.error && matches.length > 0 ? (
+        <View accessibilityRole="alert" style={styles.listState}>
+          <View style={styles.errorBox}>
+            <Text style={styles.errorText}>{copy.matchLoadError}</Text>
+            <Pressable accessibilityRole="button" onPress={refreshSearch} style={styles.inlineButton}>
+              <Text style={styles.linkText}>{copy.matchRetry}</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
       <FlatList
+        testID="explore-match-list"
         style={styles.scroll}
         contentContainerStyle={styles.page}
         data={matches}
@@ -334,11 +359,14 @@ export default function ExploreScreen() {
           </View>
         )}
         ListHeaderComponent={listHeader}
+        extraData={`${resultResource.refreshing}:${resultResource.error}:${refreshError}`}
         ListEmptyComponent={listEmpty}
         ListFooterComponent={listFooter}
         initialNumToRender={5}
         maxToRenderPerBatch={5}
         windowSize={7}
+        refreshControl={Platform.OS === 'web' ? undefined : <RefreshControl refreshing={resultResource.refreshing} onRefresh={refreshSearch} tintColor={colors.accentText} colors={[colors.accentText]} />}
+        onScroll={(event) => { listScrollTop.current = event.nativeEvent.contentOffset.y; }}
         showsVerticalScrollIndicator={false}
         />
 

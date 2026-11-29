@@ -1,5 +1,6 @@
 import type { Tables } from '@/lib/database.types';
 import { getSupabaseClient } from '@/lib/supabase';
+import { invalidateScreenCache } from '@/lib/screen-cache';
 
 export type InboxNotification = Tables<'inbox_notifications'>;
 
@@ -28,9 +29,11 @@ export async function markInboxNotificationRead(notificationId: string): Promise
   });
   if (error) throw error;
   if (!data) throw new Error('notification_not_found');
+  invalidateScreenCache('private:');
 }
 
 export async function markAllInboxNotificationsRead(): Promise<void> {
   const { error } = await (await getSupabaseClient()).rpc('mark_all_inbox_notifications_read');
   if (error) throw error;
+  invalidateScreenCache('private:');
 }

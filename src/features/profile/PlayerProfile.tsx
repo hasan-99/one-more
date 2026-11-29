@@ -4,7 +4,6 @@ import {
   Animated,
   Easing,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -33,6 +32,7 @@ import { BrandMark } from '@/components/brand-mark';
 import { Rise, useEntrance, useLoop } from '@/components/motion';
 import { StageBackdrop } from '@/components/stage-backdrop';
 import { useToast } from '@/components/toast/ToastProvider';
+import { PullToRefreshScrollView } from '@/components/layout/AppPage';
 import { signOut } from '@/features/auth/auth-service';
 import { authErrorMessageKey } from '@/features/auth/auth-validation';
 import {
@@ -42,7 +42,7 @@ import {
   usePlayerCardActions,
   type PlayerCardData,
 } from '@/features/profile/PlayerCardShareModal';
-import { listMyTeams, type MyTeam } from '@/features/teams/team-service';
+import { listMyTeams } from '@/features/teams/team-service';
 import { CaptainBadge, Crest as TeamCrestArt, crestInitials } from '@/features/teams/TeamCrest';
 import { translations, type Locale, type TranslationKey } from '@/i18n';
 import { useAppPreferences } from '@/preferences/AppPreferencesProvider';
@@ -67,10 +67,9 @@ import {
 import {
   getProfileBundle,
   saveNotificationPreferences,
-  type AreaRow,
-  type CityRow,
 } from './profile-service';
 import { withTimeout } from '@/lib/with-timeout';
+import { useScreenResource } from '@/lib/screen-cache';
 import { SkeletonList } from '@/components/loading/Skeleton';
 
 export type Copy = { [Key in TranslationKey]: string };
@@ -103,15 +102,47 @@ export function PlayerProfile() {
   const { colors, locale, setLocale, theme, setThemePreference } = useAppPreferences();
   const copy = translations[locale];
   const { showToast } = useToast();
-  const [form, setForm] = useState<ProfileInput>(() => emptyForm(locale));
-  const [cities, setCities] = useState<CityRow[]>([]);
-  const [areas, setAreas] = useState<AreaRow[]>([]);
-  const [teams, setTeams] = useState<MyTeam[]>([]);
-  const [reminders, setReminders] = useState(true);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
+  const userId = user?.id ?? null;
   const [signingOut, setSigningOut] = useState(false);
   const styles = useMemo(() => makeStyles(colors, locale), [colors, locale]);
+  const loadProfile = useCallback(async () => {
+    if (!userId) return null;
+    const [bundle, teams] = await withTimeout(
+      Promise.all([getProfileBundle(userId), listMyTeams()]),
+      15_000,
+    );
+    const defaultCity = bundle.cities.find((city) => city.slug === 'nicosia') ?? bundle.cities[0];
+    const cityId = bundle.profile.city_id ?? defaultCity?.id ?? '';
+    const cityAreas = bundle.areas.filter((area) => area.city_id === cityId);
+    return {
+      cities: bundle.cities,
+      areas: bundle.areas,
+      teams,
+      reminders: bundle.notificationPreferences.transactional_email_enabled,
+      form: {
+        displayName: bundle.profile.display_name ?? '',
+        cityId,
+        areaId: bundle.profile.area_id ?? cityAreas[0]?.id ?? '',
+        preferredPosition: isPosition(bundle.profile.preferred_position) ? bundle.profile.preferred_position : null,
+        skillLevel: isSkillLevel(bundle.profile.skill_level) ? bundle.profile.skill_level : null,
+        strongFoot: isStrongFoot(bundle.profile.strong_foot) ? bundle.profile.strong_foot : 'right',
+        shirtNumber: bundle.profile.shirt_number ?? 8,
+        preferredFormats: bundle.preferences.preferred_formats.filter(isFormat),
+        availabilitySlots: bundle.preferences.availability_slots.filter(isAvailabilityValue),
+        maxRadiusKm: bundle.preferences.max_radius_km,
+        language: locale,
+      } satisfies ProfileInput,
+    };
+  }, [locale, userId]);
+  const resource = useScreenResource(userId ? `private:${userId}:profile` : null, loadProfile);
+  const form = resource.data?.form ?? emptyForm(locale);
+  const cities = resource.data?.cities ?? [];
+  const areas = resource.data?.areas ?? [];
+  const teams = resource.data?.teams ?? [];
+  const [reminderOverride, setReminderOverride] = useState<{ userId: string; value: boolean } | null>(null);
+  const reminders = reminderOverride?.userId === userId ? reminderOverride.value : resource.data?.reminders ?? true;
+  const loading = Boolean(userId) && resource.loading;
+  const loadError = resource.error && !resource.data;
   const cityName = cities.find((city) => city.id === form.cityId);
   const areaName = areas.find((area) => area.id === form.areaId);
   const place = [areaName, cityName]
@@ -121,71 +152,15 @@ export function PlayerProfile() {
   const position = form.preferredPosition ?? 'any';
   const level = form.skillLevel ? levelLabel(form.skillLevel, copy) : copy.profileNoPreference;
 
-  const load = useCallback(
-    async (retry = false) => {
-      if (!user) return;
-      if (retry) {
-        setLoading(true);
-        setLoadError(false);
-      }
-      try {
-        const [bundle, myTeams] = await withTimeout(
-          Promise.all([getProfileBundle(user.id), listMyTeams()]),
-          15_000,
-        );
-        setCities(bundle.cities);
-        setAreas(bundle.areas);
-        setTeams(myTeams);
-        const defaultCity =
-          bundle.cities.find((city) => city.slug === 'nicosia') ?? bundle.cities[0];
-        const cityId = bundle.profile.city_id ?? defaultCity?.id ?? '';
-        const cityAreas = bundle.areas.filter((area) => area.city_id === cityId);
-        setForm({
-          displayName: bundle.profile.display_name ?? '',
-          cityId,
-          areaId: bundle.profile.area_id ?? cityAreas[0]?.id ?? '',
-          preferredPosition: isPosition(bundle.profile.preferred_position)
-            ? bundle.profile.preferred_position
-            : null,
-          skillLevel: isSkillLevel(bundle.profile.skill_level) ? bundle.profile.skill_level : null,
-          strongFoot: isStrongFoot(bundle.profile.strong_foot)
-            ? bundle.profile.strong_foot
-            : 'right',
-          shirtNumber: bundle.profile.shirt_number ?? 8,
-          preferredFormats: bundle.preferences.preferred_formats.filter(isFormat),
-          availabilitySlots: bundle.preferences.availability_slots.filter(isAvailabilityValue),
-          maxRadiusKm: bundle.preferences.max_radius_km,
-          language: locale,
-        });
-        setReminders(bundle.notificationPreferences.transactional_email_enabled);
-      } catch {
-        setLoadError(true);
-      } finally {
-        setLoading(false);
-      }
-    },
-    [locale, user],
-  );
-
-  useEffect(() => {
-    let active = true;
-    void Promise.resolve().then(() => {
-      if (active) void load();
-    });
-    return () => {
-      active = false;
-    };
-  }, [load]);
-
   const toggleReminders = async () => {
     if (!user) return;
     const next = !reminders;
-    setReminders(next);
+    setReminderOverride({ userId: user.id, value: next });
     try {
       await saveNotificationPreferences(user.id, { transactional_email_enabled: next });
       showToast(copy.profileNotificationSaveSuccess, 'success');
     } catch {
-      setReminders(!next);
+      setReminderOverride({ userId: user.id, value: !next });
       showToast(copy.profileNotificationSaveError, 'error');
     }
   };
@@ -213,7 +188,7 @@ export function PlayerProfile() {
         ) : (
           <View style={styles.stateCard}>
             <AuthFeedback>{copy.profileLoadError}</AuthFeedback>
-            <AuthButton label={copy.profileRetry} onPress={() => void load(true)} />
+            <AuthButton label={copy.profileRetry} onPress={() => void resource.refresh()} />
           </View>
         )}
       </View>
@@ -226,10 +201,15 @@ export function PlayerProfile() {
 
   return (
     <View style={styles.root}>
-      <ScrollView
+      <PullToRefreshScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        refreshing={resource.refreshing}
+        onRefresh={() => resource.refresh()}
+        refreshColor={colors.accentText}
+        refreshLabel={copy.appRefreshing}
+        refreshErrorLabel={copy.appRefreshError}
       >
         <PlayerHero
           colors={colors}
@@ -439,7 +419,7 @@ export function PlayerProfile() {
           </Pressable>
           <Text style={styles.email}>{user?.email ?? ''}</Text>
         </Rise>
-      </ScrollView>
+      </PullToRefreshScrollView>
     </View>
   );
 }

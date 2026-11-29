@@ -10,11 +10,11 @@ import {
   listInboxNotifications,
   markAllInboxNotificationsRead,
   markInboxNotificationRead,
-  type InboxNotification,
 } from '@/features/notifications/notification-service';
 import { translations, type TranslationKey } from '@/i18n';
 import { useAppPreferences } from '@/preferences/AppPreferencesProvider';
 import { SkeletonList } from '@/components/loading/Skeleton';
+import { useScreenResource } from '@/lib/screen-cache';
 
 const notificationCopy = {
   match_join_requested: ['notificationJoinRequestedTitle', 'notificationJoinRequestedBody'],
@@ -64,35 +64,26 @@ export default function NotificationsScreen() {
   const copy = translations[locale];
   const { user } = useAuth();
   const { showToast } = useToast();
-  const [notifications, setNotifications] = useState<InboxNotification[]>([]);
-  const [loading, setLoading] = useState(Boolean(user));
-  const [loadError, setLoadError] = useState(false);
+  const loadInbox = useCallback(() => listInboxNotifications(), []);
+  const resource = useScreenResource(user ? `private:${user.id}:notifications` : null, loadInbox);
+  const notifications = resource.data ?? [];
+  const loading = Boolean(user) && resource.loading;
+  const loadError = resource.error && !resource.data;
   const [workingId, setWorkingId] = useState<string | null>(null);
   const [markingAll, setMarkingAll] = useState(false);
 
-  const load = useCallback(async () => {
+  const load = async () => {
     if (!user) {
-      setNotifications([]);
-      setLoading(false);
       return;
     }
-    setLoading(true);
-    setLoadError(false);
-    try {
-      const list = await listInboxNotifications();
-      setNotifications(list);
-      setUnreadCount(user.id, list.filter((item) => !item.read_at).length);
-    } catch {
-      setLoadError(true);
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
+    await resource.refresh();
+  };
 
   useEffect(() => {
-    const task = setTimeout(() => void load(), 0);
-    return () => clearTimeout(task);
-  }, [load]);
+    if (user && resource.data) {
+      setUnreadCount(user.id, resource.data.filter((item) => !item.read_at).length);
+    }
+  }, [resource.data, user]);
 
   const markRead = async (notificationId: string) => {
     setWorkingId(notificationId);
@@ -126,6 +117,8 @@ export default function NotificationsScreen() {
       title={copy.appNotificationsTitle}
       description={copy.appNotificationsIntro}
       backHref="/home"
+      refreshing={resource.refreshing}
+      onRefresh={() => resource.refresh()}
     >
       {!user ? (
         <>

@@ -1,14 +1,13 @@
-import { router, useFocusEffect, type Href } from 'expo-router';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { router, type Href } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { AppPage } from '@/components/layout/AppPage';
 import { BackButton } from '@/components/layout/BackButton';
-import { useToast } from '@/components/toast/ToastProvider';
 import { getProfileCompletion } from '@/features/profile/profile-service';
 import { ChallengeCard, OpenSpotCrest } from '@/features/teams/ChallengeCard';
-import { listTeamChallenges, type TeamChallenge } from '@/features/teams/challenge-service';
+import { listTeamChallenges } from '@/features/teams/challenge-service';
 import {
   listMyTeams,
   listTeamDirectory,
@@ -18,6 +17,7 @@ import { translations } from '@/i18n';
 import { useAppPreferences } from '@/preferences/AppPreferencesProvider';
 import { bodyFont } from '@/theme/typography';
 import { SkeletonList } from '@/components/loading/Skeleton';
+import { useScreenResource } from '@/lib/screen-cache';
 
 const formats = [5, 8, 11] as const;
 
@@ -25,76 +25,30 @@ export default function ChallengesScreen() {
   const { locale, colors } = useAppPreferences();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
-  const { showToast } = useToast();
   const copy = translations[locale];
   const styles = useMemo(() => makeStyles(colors), [colors]);
-  const [challenges, setChallenges] = useState<TeamChallenge[]>([]);
-  const [crests, setCrests] = useState<Record<string, TeamCrestDesign | null>>({});
-  const [captainOf, setCaptainOf] = useState<string[]>([]);
-  const [canPost, setCanPost] = useState(false);
   const [format, setFormat] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
-  const [privateLoadError, setPrivateLoadError] = useState(false);
-  const privateLoadSequence = useRef(0);
-
   const loadPublic = useCallback(async () => {
-    setLoading(true);
-    setLoadError(false);
-    try {
-      const [open, directory] = await Promise.all([
-        listTeamChallenges(),
-        listTeamDirectory().catch(() => []),
-      ]);
-      setChallenges(open);
-      setCrests(Object.fromEntries(directory.map((team) => [team.teamId, team.crest ?? null])));
-    } catch {
-      setLoadError(true);
-      showToast(copy.challengeLoadError, 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [copy.challengeLoadError, showToast]);
-
+    const [challenges, directory] = await Promise.all([
+      listTeamChallenges(), listTeamDirectory().catch(() => []),
+    ]);
+    return { challenges, crests: Object.fromEntries(directory.map((team) => [team.teamId, team.crest ?? null])) as Record<string, TeamCrestDesign | null> };
+  }, []);
+  const publicResource = useScreenResource('public:challenges', loadPublic);
+  const challenges = publicResource.data?.challenges ?? [];
+  const crests = publicResource.data?.crests ?? {};
+  const loading = publicResource.loading;
+  const loadError = publicResource.error && !publicResource.data;
   const loadPrivate = useCallback(async () => {
-    const requestSequence = ++privateLoadSequence.current;
-    setCaptainOf([]);
-    setCanPost(false);
-    setPrivateLoadError(false);
-    if (!userId) {
-      return;
-    }
-    try {
-      const [mine, complete] = await Promise.all([
-        listMyTeams(),
-        getProfileCompletion(userId),
-      ]);
-      if (requestSequence !== privateLoadSequence.current) return;
-      const captained = mine.filter((team) => team.role === 'captain');
-      setCaptainOf(captained.map((team) => team.teamId));
-      setCanPost(complete && captained.length > 0);
-      setPrivateLoadError(false);
-    } catch {
-      if (requestSequence !== privateLoadSequence.current) return;
-      setPrivateLoadError(true);
-      showToast(copy.challengeLoadError, 'error');
-    }
-  }, [copy.challengeLoadError, showToast, userId]);
-
-  useFocusEffect(
-    useCallback(() => {
-      void loadPublic();
-    }, [loadPublic]),
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      void loadPrivate();
-      return () => {
-        privateLoadSequence.current += 1;
-      };
-    }, [loadPrivate]),
-  );
+    if (!userId) return { captainOf: [], canPost: false };
+    const [mine, complete] = await Promise.all([listMyTeams(), getProfileCompletion(userId)]);
+    const captained = mine.filter((team) => team.role === 'captain');
+    return { captainOf: captained.map((team) => team.teamId), canPost: complete && captained.length > 0 };
+  }, [userId]);
+  const privateResource = useScreenResource(userId ? `private:${userId}:challenges` : null, loadPrivate);
+  const captainOf = privateResource.data?.captainOf ?? [];
+  const canPost = privateResource.data?.canPost ?? false;
+  const privateLoadError = privateResource.error && !privateResource.data;
 
   const visible = challenges.filter((item) => format === null || item.format === format);
   const post = () => router.push('/challenges/create' as Href);
@@ -106,6 +60,8 @@ export default function ChallengesScreen() {
   return (
     <AppPage
       title={copy.challengeDirectory}
+      refreshing={publicResource.refreshing || privateResource.refreshing}
+      onRefresh={() => Promise.all([publicResource.refresh(), privateResource.refresh()])}
       heading={
         <View style={{ gap: 8 }}>
           <View style={styles.headRow}>
@@ -142,8 +98,7 @@ export default function ChallengesScreen() {
         <Pressable
           accessibilityRole="button"
           onPress={() => {
-            void loadPublic();
-            void loadPrivate();
+            void Promise.all([publicResource.refresh(), privateResource.refresh()]);
           }}
           style={styles.retry}
         >
@@ -154,7 +109,7 @@ export default function ChallengesScreen() {
           {userId && privateLoadError ? (
             <Pressable
               accessibilityRole="button"
-              onPress={() => void loadPrivate()}
+              onPress={() => void privateResource.refresh()}
               style={styles.retry}
             >
               <Text style={styles.retryText}>{copy.challengeRetry}</Text>

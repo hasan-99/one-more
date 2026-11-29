@@ -1,6 +1,6 @@
 import type { Href } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/auth/AuthProvider';
@@ -20,18 +20,18 @@ import {
   greetingKey,
   openGames,
   tickerFacts,
-  type HomeMatch,
 } from '@/features/home/home-logic';
-import { loadHomeMatches, loadHomePersonal, type HomePersonal } from '@/features/home/home-service';
+import { loadHomeMatches, loadHomePersonal } from '@/features/home/home-service';
 import { useNow } from '@/features/home/use-now';
 import { useUnreadCount } from '@/features/notifications/unread-store';
 import { translations } from '@/i18n';
+import { PullToRefreshScrollView } from '@/components/layout/AppPage';
+import { useScreenResource } from '@/lib/screen-cache';
 import { withTimeout } from '@/lib/with-timeout';
 import { useAppPreferences } from '@/preferences/AppPreferencesProvider';
 import { bodyFont } from '@/theme/typography';
 
 const loadTimeoutMs = 15_000;
-type Loaded<T> = { key: string; value: T | null };
 
 export default function AppHomeScreen() {
   const { locale, colors } = useAppPreferences();
@@ -42,46 +42,20 @@ export default function AppHomeScreen() {
   // Non-countdown home facts only need minute-level updates. The countdown owns its one-second
   // clock so the greeting, discovery rail and all match cards do not rerender every second.
   const now = useNow(60_000);
-  const [attempt, setAttempt] = useState(0);
-  const [games, setGames] = useState<Loaded<HomeMatch[]> | null>(null);
-  const [personal, setPersonal] = useState<Loaded<HomePersonal> | null>(null);
-
-  // `value: null` means the load failed; a different key means it is still loading.
-  const gamesKey = `games:${attempt}`;
-  const personalKey = user ? `${user.id}:${attempt}` : null;
-  const gamesLoading = games?.key !== gamesKey;
-  const upcoming = gamesLoading ? null : games.value;
-  const mine = personalKey && personal?.key === personalKey ? personal : null;
-  const personalLoading = Boolean(personalKey) && !gamesLoading && !mine;
-
-  useEffect(() => {
-    let active = true;
-    const upcomingRequest = loadHomeMatches();
-    void withTimeout(upcomingRequest, loadTimeoutMs)
-      .then((value) => {
-        if (active) setGames({ key: gamesKey, value });
-      })
-      .catch(() => {
-        if (active) setGames({ key: gamesKey, value: null });
-      });
-    if (user) {
-      // Start private requests alongside public discovery. If discovery fails, personal data can
-      // still load and resolve its joined match separately.
-      void withTimeout(loadHomePersonal(user.id, upcomingRequest.catch(() => [])), loadTimeoutMs)
-        .then((value) => {
-          if (active) setPersonal({ key: `${user.id}:${attempt}`, value });
-        })
-        .catch(() => {
-          if (active) setPersonal({ key: `${user.id}:${attempt}`, value: null });
-        });
-    }
-    return () => {
-      active = false;
-    };
-  }, [attempt, gamesKey, user]);
-
-  const retry = () => setAttempt((value) => value + 1);
-  const next = mine?.value?.next ?? null;
+  const loadGames = useCallback(() => withTimeout(loadHomeMatches(), loadTimeoutMs), []);
+  const gamesResource = useScreenResource('public:home:games', loadGames);
+  const loadPersonal = useCallback(
+    () => user ? withTimeout(loadHomePersonal(user.id, loadHomeMatches().catch(() => [])), loadTimeoutMs) : Promise.resolve(null),
+    [user],
+  );
+  const personalResource = useScreenResource(user ? `private:${user.id}:home` : null, loadPersonal);
+  const upcoming = gamesResource.data;
+  const mine = personalResource.data;
+  const gamesLoading = gamesResource.loading;
+  const personalLoading = Boolean(user) && personalResource.loading;
+  const refreshHome = () => Promise.all([gamesResource.refresh(), personalResource.refresh()]);
+  const retry = () => { void refreshHome(); };
+  const next = mine?.next ?? null;
   const open = upcoming && now !== null ? openGames(upcoming, next?.id ?? null, 8, now) : [];
   const name = firstName(user?.user_metadata?.display_name);
   const greeting = name ? `${copy[greetingKey(now)]}, ${name}` : copy[greetingKey(now)];
@@ -99,9 +73,9 @@ export default function AppHomeScreen() {
     }
     return copy.homeTickerNone;
   });
-  const pending = mine?.value?.pendingRequests ?? 0;
-  const invite = mine?.value?.invites[0] ?? null;
-  const teams = mine?.value?.teams ?? [];
+  const pending = mine?.pendingRequests ?? 0;
+  const invite = mine?.invites[0] ?? null;
+  const teams = mine?.teams ?? [];
   const openChip =
     open.length === 0
       ? null
@@ -112,13 +86,18 @@ export default function AppHomeScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <ScrollView
+      <PullToRefreshScrollView
         style={styles.root}
         contentContainerStyle={StyleSheet.flatten([
           styles.content,
           { paddingBottom: Math.max(insets.bottom, 16) + 112 },
         ])}
         showsVerticalScrollIndicator={false}
+        refreshing={gamesResource.refreshing || personalResource.refreshing}
+        onRefresh={refreshHome}
+        refreshColor={colors.accentText}
+        refreshLabel={copy.appRefreshing}
+        refreshErrorLabel={copy.appRefreshError}
       >
         <Rise>
           <HomeGreeting greeting={greeting} lines={lines} />
@@ -132,7 +111,7 @@ export default function AppHomeScreen() {
           </Rise>
         )}
 
-        {mine && mine.value === null ? (
+        {personalResource.error && !mine ? (
           <HomeNeedBar
             tone="error"
             title={copy.homePersonalError}
@@ -221,7 +200,7 @@ export default function AppHomeScreen() {
             ))}
           </Rise>
         ) : null}
-      </ScrollView>
+      </PullToRefreshScrollView>
     </View>
   );
 }
