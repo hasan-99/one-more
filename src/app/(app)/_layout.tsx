@@ -1,3 +1,4 @@
+import { clearLeavingAfterDeletion, isLeavingAfterDeletion } from '@/auth/account-deletion-exit';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, Slot, usePathname, type Href } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -96,8 +97,13 @@ export default function AppLayout() {
   }, [profileRequestKey, session]);
 
   useEffect(() => {
+    if (session) clearLeavingAfterDeletion();
     if (protectedRoute && !isLoading && !session && !sessionError) {
-      router.replace(`/sign-in?returnTo=${encodeURIComponent(pathname)}` as Href);
+      router.replace(
+        isLeavingAfterDeletion()
+          ? ('/' as Href)
+          : (`/sign-in?returnTo=${encodeURIComponent(pathname)}` as Href),
+      );
     }
   }, [isLoading, pathname, protectedRoute, session, sessionError]);
   useEffect(() => {
@@ -158,10 +164,7 @@ export default function AppLayout() {
     !(knownComplete?.userId === userId && knownComplete.complete)
   ) {
     gate = currentProfileStatus?.error ? (
-      <AuthPage
-        title={copy.profileLoadError}
-        description={copy.profileOnboardingDescription}
-      >
+      <AuthPage title={copy.profileLoadError} description={copy.profileOnboardingDescription}>
         <View style={styles.recoveryActions}>
           <AuthButton label={copy.profileRetry} onPress={retryProfile} />
           <AuthButton label={copy.authSignOut} onPress={() => void leaveStaleSession()} />
