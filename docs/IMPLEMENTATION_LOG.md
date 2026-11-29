@@ -2411,3 +2411,9 @@
 - **Security verification:** No Apple credentials or private values were supplied or logged. Updates are limited to the configured EAS channels; no App Store public release was made.
 - **Remaining issues:** Configure Apple Developer/App Store Connect access and iOS distribution signing credentials in EAS, and confirm the App Store Connect app record. Then build with the production iOS profile and upload to TestFlight. Reviewer phone, real reviewer accounts, store metadata, and device smoke are still open for broader beta/external review as documented in `docs/store/IOS_SUBMISSION_CHECKLIST.md`.
 - **Next instruction:** Resume Phase 18 TestFlight build/upload after Apple signing access is configured; no public App Store submission started.
+
+### 2026-11-29 — Account deletion exit fixed (store-compliance E2E)
+- **Cause:** after the auth/cache changes, ending the local session after deletion reached the private layout before the move to `/` had landed, so the player was sent to `/sign-in?returnTo=%2Faccount-deletion`.
+- **Change:** `src/auth/account-deletion-exit.ts` (small flag set by the deletion page before it leaves; cleared once a session exists). The private layout sends a signed-out visitor to `/` when the flag is set, and to sign-in otherwise (unchanged for normal sign-out).
+- **Checks:** tsc PASS, eslint PASS, vitest 73 PASS, `store-compliance.spec.ts` PASS on desktop + mobile (including the deletion test), phase-02, phase-03-auth, page-cache-refresh, profile-reference, home and greek-buttons: 56 passed, 4 skipped, 0 failed.
+- **Not verified:** real device; real deletion against the live database.

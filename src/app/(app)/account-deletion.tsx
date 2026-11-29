@@ -1,3 +1,4 @@
+import { markLeavingAfterDeletion } from '@/auth/account-deletion-exit';
 import { clearLocalUserData } from '@/features/auth/auth-service';
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -47,10 +48,14 @@ export default function AccountDeletionScreen() {
       // The account no longer exists. Leave the private area first, so ending the session cannot
       // send the player to the sign-in page, then end the local session and forget cached data.
       showToast(copy.settingsDeletionRequestSuccess, 'success');
+      markLeavingAfterDeletion();
       router.replace('/');
-      const { error: signOutError } = await (await getSupabaseClient()).auth.signOut({ scope: 'local' });
+      const { error: signOutError } = await (
+        await getSupabaseClient()
+      ).auth.signOut({ scope: 'local' });
       await clearLocalUserData();
-      if (signOutError) console.error('Could not clear the deleted account local session.', signOutError);
+      if (signOutError)
+        console.error('Could not clear the deleted account local session.', signOutError);
     } catch {
       showToast(copy.settingsDeletionRequestError, 'error');
       setBusy(false);
