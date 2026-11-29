@@ -48,10 +48,9 @@ export default function AccountDeletionScreen() {
       // send the player to the sign-in page, then end the local session and forget cached data.
       showToast(copy.settingsDeletionRequestSuccess, 'success');
       router.replace('/');
-      (await getSupabaseClient())
-        .auth.signOut({ scope: 'local' })
-        .catch(() => undefined);
+      const { error: signOutError } = await (await getSupabaseClient()).auth.signOut({ scope: 'local' });
       await clearLocalUserData();
+      if (signOutError) console.error('Could not clear the deleted account local session.', signOutError);
     } catch {
       showToast(copy.settingsDeletionRequestError, 'error');
       setBusy(false);

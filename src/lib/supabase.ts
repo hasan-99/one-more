@@ -6,6 +6,7 @@ import { updateAuthRefreshForAppState } from '@/auth/session-lifecycle';
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
 const publishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+const clientInitializationTimeoutMs = 15_000;
 
 // Only talk to Supabase over HTTPS. Plain http is allowed for a local dev stack on this machine.
 function isSecureSupabaseUrl(value: string | undefined): boolean {
@@ -62,10 +63,26 @@ export async function getSupabaseClient(): Promise<SupabaseClient<Database>> {
     clientPromise = pending;
   }
 
+  const pending = clientPromise;
+  let timedOut = false;
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timeoutId = setTimeout(() => {
+      timedOut = true;
+      reject(new Error('Supabase client initialization timed out. Retry when the connection is ready.'));
+    }, clientInitializationTimeoutMs);
+  });
+
+  void pending.catch(() => {
+    if (clientPromise === pending) clientPromise = null;
+  });
+
   try {
-    return await clientPromise;
+    return await Promise.race([pending, timeout]);
   } catch (error) {
-    clientPromise = null;
+    if (!timedOut && clientPromise === pending) clientPromise = null;
     throw error;
+  } finally {
+    if (timeoutId !== undefined) clearTimeout(timeoutId);
   }
 }

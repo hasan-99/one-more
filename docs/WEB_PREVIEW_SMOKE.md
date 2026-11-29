@@ -1,6 +1,6 @@
 # ONE MORE Web preview
 
-Status: staging is deployed through Expo Hosting under the owner's `hasan-jahouse` Expo account. The project is `ONE MORE` (`one-more`); preview alias: <https://one-more--staging.expo.app>; latest deployment URL: <https://one-more--l6oxx0bl8l.expo.app> (2026-11-29). EAS access is scoped to `hasan-jahouse` with the Developer role. This is a guest preview, not a production or beta-ready release.
+Status: staging is deployed through Expo Hosting under the owner's `hasan-jahouse` Expo account. The project is `ONE MORE` (`one-more`); preview alias: <https://one-more--staging.expo.app>; latest deployment URL: <https://one-more--f6kquo85ky.expo.app> (2026-11-29). EAS access is scoped to `hasan-jahouse` with the Developer role. This is a guest preview, not a production or beta-ready release.
 
 ## Prepare the owner's Expo project
 
@@ -25,7 +25,9 @@ On 2026-11-29, a clean Playwright browser opened the staging landing page and di
 
 The final deployment includes a guard in protected Team/Challenge detail screens so they do not query private RPCs until a session exists. Signed-out direct loads of `/teams/<id>` and `/challenges/<id>` now redirect to sign-in without an RPC request or console error; this was checked on the refreshed alias and covered by local E2E assertions.
 
-On the 2026-11-29 performance follow-up deployment (`l6oxx0bl8l`), Playwright directly loaded `/`, `/sign-in`, `/privacy`, `/explore`, `/teams`, and `/challenges`; all returned 200, retained their requested routes, and had no page errors. Sign-in displayed its form before the deferred Supabase client chunk completed in a dedicated local E2E test. The hosted `/sign-in` GET returned `Cache-Control: no-store` and the configured CSP, HSTS, and `nosniff` headers. The latest 12-route lab capture and deferred-client test details are in `docs/reports/performance-audit-2026-11.md`.
+On the 2026-11-29 performance follow-up deployment (`f6kquo85ky`), Playwright directly loaded `/`, `/sign-in`, `/privacy`, `/explore`, `/teams`, and `/challenges`; all returned 200, retained their requested routes, and had no page errors. Sign-in displayed its form before the deferred Supabase client chunk completed in a dedicated local E2E test. The hosted `/sign-in` GET returned `Cache-Control: no-store` and the configured CSP, HSTS, and `nosniff` headers. The latest 12-route lab capture and deferred-client test details are in `docs/reports/performance-audit-2026-11.md`.
+
+The follow-up includes a 15-second auth-client deadline and retry path; browser-controlled time exercised timeout, retry, sign-in, and successful arrival at Home. A private-challenge failure/retry flow and account-deletion sign-out were also checked locally on desktop and mobile Chromium. These checks do not replace real email OTP or two-user verification.
 
 On the deployed HTTPS preview, repeat the route/locale/theme checks. Expo Hosting converts the configured `X-Frame-Options: DENY` response header to `Content-Security-Policy: frame-ancestors 'none'`; verify that CSP directive along with `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and `Cache-Control: no-store` on HTML. Check direct refresh on dynamic routes and the favicon. Test verified signup, OTP, login, reset, and sign-out. With two distinct authenticated browsers, test match approval, private chat, team challenge, notifications and reminders. Confirm the email is actually delivered before marking those gates PASS.
 

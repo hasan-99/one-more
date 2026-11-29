@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type PropsWithChildren,
 } from 'react';
@@ -29,8 +30,26 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [isLoading, setIsLoading] = useState(isSupabaseConfigured);
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
+  const authEventVersion = useRef(0);
+  const unsubscribeAuthListener = useRef<(() => void) | null>(null);
 
   const clearPasswordRecovery = useCallback(() => setIsPasswordRecovery(false), []);
+
+  const attachAuthListener = useCallback(
+    (client: Awaited<ReturnType<typeof getSupabaseClient>>) => {
+      if (unsubscribeAuthListener.current) return;
+      const { data } = client.auth.onAuthStateChange((event, nextSession) => {
+        authEventVersion.current += 1;
+        setSession(nextSession);
+        setSessionError(null);
+        if (event === 'PASSWORD_RECOVERY') setIsPasswordRecovery(true);
+        if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') setIsPasswordRecovery(false);
+        setIsLoading(false);
+      });
+      unsubscribeAuthListener.current = () => data.subscription.unsubscribe();
+    },
+    [],
+  );
 
   const refreshSession = useCallback(async () => {
     if (!isSupabaseConfigured) {
@@ -42,48 +61,47 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
     setSessionError(null);
     setIsLoading(true);
+    let initialEventVersion: number | null = null;
     try {
       const client = await getSupabaseClient();
+      attachAuthListener(client);
+      initialEventVersion = authEventVersion.current;
       const { data, error } = await client.auth.getSession();
       if (error) throw error;
-      setSession(data.session);
+      if (authEventVersion.current === initialEventVersion) setSession(data.session);
     } catch {
+      if (initialEventVersion !== null && authEventVersion.current !== initialEventVersion) return;
       setSession(null);
       setSessionError('session');
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [attachAuthListener]);
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
 
-    let authEventVersion = 0;
+    let initialEventVersion: number | null = null;
     let active = true;
-    let unsubscribe: (() => void) | null = null;
 
     void getSupabaseClient()
       .then(async (client) => {
         if (!active) return;
-        const { data } = client.auth.onAuthStateChange((event, nextSession) => {
-          authEventVersion += 1;
-          setSession(nextSession);
-          setSessionError(null);
-          if (event === 'PASSWORD_RECOVERY') setIsPasswordRecovery(true);
-          if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') setIsPasswordRecovery(false);
-          setIsLoading(false);
-        });
-        unsubscribe = () => data.subscription.unsubscribe();
-        const initialEventVersion = authEventVersion;
+        attachAuthListener(client);
+        initialEventVersion = authEventVersion.current;
         const { data: sessionData, error } = await client.auth.getSession();
-        if (!active || authEventVersion !== initialEventVersion) return;
+        if (!active || authEventVersion.current !== initialEventVersion) return;
         if (error) throw error;
         setSession(sessionData.session);
         setSessionError(null);
         setIsLoading(false);
       })
       .catch(() => {
-        if (!active) return;
+        if (
+          !active ||
+          (initialEventVersion !== null && authEventVersion.current !== initialEventVersion)
+        )
+          return;
         setSession(null);
         setSessionError('session');
         setIsLoading(false);
@@ -91,9 +109,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
     return () => {
       active = false;
-      unsubscribe?.();
+      unsubscribeAuthListener.current?.();
+      unsubscribeAuthListener.current = null;
     };
-  }, []);
+  }, [attachAuthListener]);
 
   const value = useMemo(
     () => ({
