@@ -886,10 +886,14 @@ function makeStyles(colors: ThemeColors, locale: Locale) {
     root: { flex: 1, backgroundColor: colors.background },
     scroll: { flex: 1 },
     // Keep the virtualized list footer clear of the elevated mobile tab bar.
-    page: { flexGrow: 1, alignItems: 'center', paddingBottom: 96 },
+    // No alignItems here: FlatList wraps every row in its own View, and a centred container makes
+    // those wrappers shrink to their content on iOS/Android (narrow card, overflowing header).
+    // Rows stay centred on wide screens through alignSelf + maxWidth below.
+    page: { flexGrow: 1, paddingBottom: 96 },
     content: {
       width: '100%',
       maxWidth: 680,
+      alignSelf: 'center',
       paddingHorizontal: 18,
       paddingTop: 20,
       paddingBottom: 28,
@@ -948,9 +952,9 @@ function makeStyles(colors: ThemeColors, locale: Locale) {
     },
     inlineButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
     linkText: { color: colors.accentText, fontFamily: semibold, fontSize: 15, fontWeight: '600' },
-    listItem: { width: '100%', maxWidth: 680, paddingHorizontal: 18, marginBottom: 12 },
-    listState: { width: '100%', maxWidth: 680, paddingHorizontal: 18 },
-    listFooter: { width: '100%', maxWidth: 680, paddingHorizontal: 18, gap: 12, marginBottom: 28 },
+    listItem: { width: '100%', maxWidth: 680, alignSelf: 'center', paddingHorizontal: 18, marginBottom: 12 },
+    listState: { width: '100%', maxWidth: 680, alignSelf: 'center', paddingHorizontal: 18 },
+    listFooter: { width: '100%', maxWidth: 680, alignSelf: 'center', paddingHorizontal: 18, gap: 12, marginBottom: 28 },
     stateBox: { minHeight: 150, justifyContent: 'center', alignItems: 'center', gap: 12 },
     stateText: { color: colors.textSecondary, fontFamily: body, fontSize: 15 },
     emptyBox: {
