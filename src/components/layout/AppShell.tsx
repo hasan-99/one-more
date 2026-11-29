@@ -73,8 +73,12 @@ export function AppShell({ children }: PropsWithChildren) {
         uri: require('@/assets/fonts/Inter-Regular.ttf'),
         display: FontDisplay.SWAP,
       },
+      FiraSansCondensed_700Bold: {
+        uri: require('@/assets/fonts/FiraSansCondensed-Bold.ttf'),
+        display: FontDisplay.SWAP,
+      },
     }).catch((error: unknown) => {
-      console.error('Unable to load Greek body font.', error);
+      console.error('Unable to load Greek fonts.', error);
     });
   }, [locale]);
   useEffect(() => {

@@ -412,6 +412,7 @@ export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
           paragraphs: [
             'Barlow and Barlow Condensed: Copyright 2017 The Barlow Project Authors (github.com/jpt/barlow). SIL Open Font License 1.1.',
             'Inter: Copyright 2016 The Inter Project Authors (github.com/rsms/inter). SIL Open Font License 1.1.',
+            'Fira Sans Condensed (subset): Copyright 2012-2015 The Mozilla Foundation and Telefonica S.A. (github.com/mozilla/Fira). SIL Open Font License 1.1.',
           ],
         },
         {
@@ -433,6 +434,7 @@ export const legalContent: Record<LegalKind, Record<Locale, LegalDoc>> = {
           paragraphs: [
             'Barlow και Barlow Condensed: Copyright 2017 The Barlow Project Authors (github.com/jpt/barlow). SIL Open Font License 1.1.',
             'Inter: Copyright 2016 The Inter Project Authors (github.com/rsms/inter). SIL Open Font License 1.1.',
+            'Fira Sans Condensed (subset): Copyright 2012-2015 The Mozilla Foundation and Telefonica S.A. (github.com/mozilla/Fira). SIL Open Font License 1.1.',
           ],
         },
         {
