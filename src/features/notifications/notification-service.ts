@@ -4,7 +4,7 @@ import { getSupabaseClient } from '@/lib/supabase';
 export type InboxNotification = Tables<'inbox_notifications'>;
 
 export async function listInboxNotifications(): Promise<InboxNotification[]> {
-  const { data, error } = await getSupabaseClient()
+  const { data, error } = await (await getSupabaseClient())
     .from('inbox_notifications')
     .select('*')
     .order('created_at', { ascending: false })
@@ -14,7 +14,7 @@ export async function listInboxNotifications(): Promise<InboxNotification[]> {
 }
 
 export async function countUnreadNotifications(): Promise<number> {
-  const { count, error } = await getSupabaseClient()
+  const { count, error } = await (await getSupabaseClient())
     .from('inbox_notifications')
     .select('id', { count: 'exact', head: true })
     .is('read_at', null);
@@ -23,7 +23,7 @@ export async function countUnreadNotifications(): Promise<number> {
 }
 
 export async function markInboxNotificationRead(notificationId: string): Promise<void> {
-  const { data, error } = await getSupabaseClient().rpc('mark_inbox_notification_read', {
+  const { data, error } = await (await getSupabaseClient()).rpc('mark_inbox_notification_read', {
     p_notification_id: notificationId,
   });
   if (error) throw error;
@@ -31,6 +31,6 @@ export async function markInboxNotificationRead(notificationId: string): Promise
 }
 
 export async function markAllInboxNotificationsRead(): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('mark_all_inbox_notifications_read');
+  const { error } = await (await getSupabaseClient()).rpc('mark_all_inbox_notifications_read');
   if (error) throw error;
 }

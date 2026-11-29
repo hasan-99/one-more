@@ -118,7 +118,7 @@ export function mapDiscoveryRow(row: Tables<'match_discovery'>): MatchDiscoveryI
 }
 
 export async function loadMatchForEditor(id: string): Promise<MatchEditorBundle> {
-  const client = getSupabaseClient();
+  const client = await getSupabaseClient();
   const [match, positions, booking, discovery] = await Promise.all([
     client
       .from('matches')
@@ -178,7 +178,7 @@ export async function loadMatchForEditor(id: string): Promise<MatchEditorBundle>
 }
 
 export async function saveMatch(values: MatchEditorValues, id?: string): Promise<string> {
-  const client = getSupabaseClient();
+  const client = await getSupabaseClient();
   const p_match = {
     title: values.title,
     side_size: values.sideSize,
@@ -212,7 +212,7 @@ export async function saveMatch(values: MatchEditorValues, id?: string): Promise
 
 /** How many players were told about a game (only the organizer gets a number). */
 export async function countPublishedNotifications(matchId: string): Promise<number> {
-  const { data, error } = await getSupabaseClient().rpc('count_match_published_notifications', {
+  const { data, error } = await (await getSupabaseClient()).rpc('count_match_published_notifications', {
     p_match_id: matchId,
   });
   if (error) throw error;
@@ -220,7 +220,7 @@ export async function countPublishedNotifications(matchId: string): Promise<numb
 }
 
 export async function cancelMatch(id: string): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('cancel_match', { p_match_id: id });
+  const { error } = await (await getSupabaseClient()).rpc('cancel_match', { p_match_id: id });
   if (error) throw error;
 }
 
@@ -236,7 +236,7 @@ export async function loadMatches(
   page: number,
 ): Promise<MatchDiscoveryPage> {
   const from = page * matchPageSize;
-  const client = getSupabaseClient();
+  const client = await getSupabaseClient();
   let query = client
     .from('match_discovery')
     .select('*')
@@ -267,7 +267,7 @@ export async function loadMatch(id: string): Promise<MatchDiscoveryItem | null> 
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
     return null;
   }
-  const { data, error } = await getSupabaseClient()
+  const { data, error } = await (await getSupabaseClient())
     .from('match_discovery')
     .select('*')
     .eq('id', id)

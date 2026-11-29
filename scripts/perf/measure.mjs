@@ -235,8 +235,21 @@ async function once(browser, [name, path, signed]) {
   await page.waitForTimeout(300);
   m.inp = await page.evaluate(() => window.__m.inp);
   const dupes = [...seen.values()].filter((n) => n > 1).reduce((a, n) => a + n - 1, 0);
+  const duplicateApiRoutes = [...seen.entries()]
+    .filter(([, count]) => count > 1)
+    .map(([key, count]) => ({ route: new URL(key.slice(key.indexOf(' ') + 1)).pathname, count }));
   await ctx.close();
-  return { ...m, bytes, reqs, jsBytes, imgBytes, fontBytes, apiCalls, dupeApiCalls: dupes };
+  return {
+    ...m,
+    bytes,
+    reqs,
+    jsBytes,
+    imgBytes,
+    fontBytes,
+    apiCalls,
+    dupeApiCalls: dupes,
+    duplicateApiRoutes,
+  };
 }
 
 const browser = await chromium.launch({
@@ -263,6 +276,7 @@ for (const p of pages) {
     requests: pick('reqs'),
     apiCalls: pick('apiCalls'),
     dupeApiCalls: pick('dupeApiCalls'),
+    duplicateApiRoutes: runs[0].duplicateApiRoutes,
   };
   console.log(p[0].padEnd(14), JSON.stringify(out[p[0]]));
 }

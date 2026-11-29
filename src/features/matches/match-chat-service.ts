@@ -32,7 +32,7 @@ function isChatReportReason(reason: string): reason is ChatModerationQueueItem['
 const pageSize = 50;
 
 export async function getMatchChatRole(matchId: string): Promise<MatchChatRole | null> {
-  const { data, error } = await getSupabaseClient().rpc('get_match_chat_role', {
+  const { data, error } = await (await getSupabaseClient()).rpc('get_match_chat_role', {
     p_match_id: matchId,
   });
   if (error) throw error;
@@ -43,7 +43,7 @@ export async function loadMatchChatMessages(
   matchId: string,
   before?: Pick<MatchChatMessage, 'created_at' | 'id'>,
 ): Promise<MatchChatPage> {
-  const { data, error } = await getSupabaseClient().rpc('get_match_chat_messages', {
+  const { data, error } = await (await getSupabaseClient()).rpc('get_match_chat_messages', {
     p_match_id: matchId,
     p_before_created_at: before?.created_at,
     p_before_id: before?.id,
@@ -58,7 +58,7 @@ export async function loadMatchChatMessages(
 }
 
 export async function sendMatchMessage(matchId: string, body: string): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('send_match_message', {
+  const { error } = await (await getSupabaseClient()).rpc('send_match_message', {
     p_match_id: matchId,
     p_body: body,
   });
@@ -69,7 +69,7 @@ export async function reportMatchMessage(
   messageId: string,
   reason: 'spam' | 'harassment' | 'inappropriate',
 ): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('report_match_message', {
+  const { error } = await (await getSupabaseClient()).rpc('report_match_message', {
     p_message_id: messageId,
     p_reason: reason,
     p_details: undefined,
@@ -78,14 +78,14 @@ export async function reportMatchMessage(
 }
 
 export async function moderateMatchMessage(messageId: string): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('moderate_match_message', {
+  const { error } = await (await getSupabaseClient()).rpc('moderate_match_message', {
     p_message_id: messageId,
   });
   if (error) throw error;
 }
 
 export async function loadMatchChatReportCounts(matchId: string): Promise<MatchChatReportCount[]> {
-  const { data, error } = await getSupabaseClient().rpc('get_match_chat_report_counts', {
+  const { data, error } = await (await getSupabaseClient()).rpc('get_match_chat_report_counts', {
     p_match_id: matchId,
   });
   if (error) throw error;
@@ -93,13 +93,13 @@ export async function loadMatchChatReportCounts(matchId: string): Promise<MatchC
 }
 
 export async function canReviewChatReports(): Promise<boolean> {
-  const { data, error } = await getSupabaseClient().rpc('can_review_chat_reports');
+  const { data, error } = await (await getSupabaseClient()).rpc('can_review_chat_reports');
   if (error) throw error;
   return data === true;
 }
 
 export async function loadChatModerationQueue(): Promise<ChatModerationQueueItem[]> {
-  const { data, error } = await getSupabaseClient().rpc('get_chat_moderation_queue', {
+  const { data, error } = await (await getSupabaseClient()).rpc('get_chat_moderation_queue', {
     p_limit: 50,
   });
   if (error) throw error;
@@ -113,19 +113,19 @@ export async function reviewChatMessageReport(
   reportId: string,
   action: 'remove_message' | 'dismiss_report',
 ): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('review_chat_message_report', {
+  const { error } = await (await getSupabaseClient()).rpc('review_chat_message_report', {
     p_report_id: reportId,
     p_action: action,
   });
   if (error) throw error;
 }
 
-export function subscribeToMatchMessages(
+export async function subscribeToMatchMessages(
   matchId: string,
   onChange: () => void,
   onError: () => void,
-): () => void {
-  const client = getSupabaseClient();
+): Promise<() => void> {
+  const client = await getSupabaseClient();
   const channel = client
     .channel(`match-chat:${matchId}`)
     .on(
@@ -147,24 +147,24 @@ export function subscribeToMatchMessages(
 }
 
 export async function leaveMatchChat(matchId: string): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('leave_match', { p_match_id: matchId });
+  const { error } = await (await getSupabaseClient()).rpc('leave_match', { p_match_id: matchId });
   if (error) throw error;
 }
 
 export type BlockedUser = { userId: string; displayName: string; blockedAt: string };
 
 export async function blockUser(userId: string): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('block_user', { p_user_id: userId });
+  const { error } = await (await getSupabaseClient()).rpc('block_user', { p_user_id: userId });
   if (error) throw error;
 }
 
 export async function unblockUser(userId: string): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('unblock_user', { p_user_id: userId });
+  const { error } = await (await getSupabaseClient()).rpc('unblock_user', { p_user_id: userId });
   if (error) throw error;
 }
 
 export async function listBlockedUsers(): Promise<BlockedUser[]> {
-  const { data, error } = await getSupabaseClient().rpc('get_my_blocked_users');
+  const { data, error } = await (await getSupabaseClient()).rpc('get_my_blocked_users');
   if (error) throw error;
   return data.map((row) => ({
     userId: row.user_id,

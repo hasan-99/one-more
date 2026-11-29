@@ -9,7 +9,7 @@ import {
   type PropsWithChildren,
 } from 'react';
 
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
 
 type AuthState = {
   session: Session | null;
@@ -33,7 +33,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const clearPasswordRecovery = useCallback(() => setIsPasswordRecovery(false), []);
 
   const refreshSession = useCallback(async () => {
-    if (!supabase) {
+    if (!isSupabaseConfigured) {
       setSession(null);
       setSessionError(null);
       setIsLoading(false);
@@ -43,7 +43,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setSessionError(null);
     setIsLoading(true);
     try {
-      const { data, error } = await supabase.auth.getSession();
+      const client = await getSupabaseClient();
+      const { data, error } = await client.auth.getSession();
       if (error) throw error;
       setSession(data.session);
     } catch {
@@ -55,38 +56,43 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, []);
 
   useEffect(() => {
-    if (!supabase) {
-      return;
-    }
+    if (!isSupabaseConfigured) return;
 
     let authEventVersion = 0;
-    const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
-      authEventVersion += 1;
-      setSession(nextSession);
-      setSessionError(null);
-      if (event === 'PASSWORD_RECOVERY') setIsPasswordRecovery(true);
-      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') setIsPasswordRecovery(false);
-      setIsLoading(false);
-    });
-    const initialEventVersion = authEventVersion;
+    let active = true;
+    let unsubscribe: (() => void) | null = null;
 
-    void supabase.auth
-      .getSession()
-      .then(({ data: sessionData, error }) => {
-        if (authEventVersion !== initialEventVersion) return;
+    void getSupabaseClient()
+      .then(async (client) => {
+        if (!active) return;
+        const { data } = client.auth.onAuthStateChange((event, nextSession) => {
+          authEventVersion += 1;
+          setSession(nextSession);
+          setSessionError(null);
+          if (event === 'PASSWORD_RECOVERY') setIsPasswordRecovery(true);
+          if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') setIsPasswordRecovery(false);
+          setIsLoading(false);
+        });
+        unsubscribe = () => data.subscription.unsubscribe();
+        const initialEventVersion = authEventVersion;
+        const { data: sessionData, error } = await client.auth.getSession();
+        if (!active || authEventVersion !== initialEventVersion) return;
         if (error) throw error;
         setSession(sessionData.session);
         setSessionError(null);
         setIsLoading(false);
       })
       .catch(() => {
-        if (authEventVersion !== initialEventVersion) return;
+        if (!active) return;
         setSession(null);
         setSessionError('session');
         setIsLoading(false);
       });
 
-    return () => data.subscription.unsubscribe();
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
   }, []);
 
   const value = useMemo(

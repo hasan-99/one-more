@@ -4,12 +4,12 @@ import { clearRequestCache } from '@/lib/request-cache';
 import { clearUnreadCounts } from '@/features/notifications/unread-store';
 import { getSupabaseClient } from '@/lib/supabase';
 
-export function signUpWithPassword(
+export async function signUpWithPassword(
   email: string,
   password: string,
   profile: { displayName: string; phone: string },
 ) {
-  return getSupabaseClient().auth.signUp({
+  return (await getSupabaseClient()).auth.signUp({
     email: email.trim(),
     password,
     options: {
@@ -21,36 +21,36 @@ export function signUpWithPassword(
   });
 }
 
-export function verifySignupOtp(email: string, token: string) {
-  return getSupabaseClient().auth.verifyOtp({
+export async function verifySignupOtp(email: string, token: string) {
+  return (await getSupabaseClient()).auth.verifyOtp({
     email: email.trim(),
     token: token.trim(),
     type: 'signup',
   });
 }
 
-export function resendSignupOtp(email: string) {
-  return getSupabaseClient().auth.resend({ type: 'signup', email: email.trim() });
+export async function resendSignupOtp(email: string) {
+  return (await getSupabaseClient()).auth.resend({ type: 'signup', email: email.trim() });
 }
 
-export function signInWithPassword(email: string, password: string) {
-  return getSupabaseClient().auth.signInWithPassword({ email: email.trim(), password });
+export async function signInWithPassword(email: string, password: string) {
+  return (await getSupabaseClient()).auth.signInWithPassword({ email: email.trim(), password });
 }
 
-export function requestPasswordReset(email: string) {
-  return getSupabaseClient().auth.resetPasswordForEmail(email.trim());
+export async function requestPasswordReset(email: string) {
+  return (await getSupabaseClient()).auth.resetPasswordForEmail(email.trim());
 }
 
-export function verifyPasswordRecoveryOtp(email: string, token: string) {
-  return getSupabaseClient().auth.verifyOtp({
+export async function verifyPasswordRecoveryOtp(email: string, token: string) {
+  return (await getSupabaseClient()).auth.verifyOtp({
     email: email.trim(),
     token: token.trim(),
     type: 'recovery',
   });
 }
 
-export function setNewPassword(password: string) {
-  return getSupabaseClient().auth.updateUser({ password });
+export async function setNewPassword(password: string) {
+  return (await getSupabaseClient()).auth.updateUser({ password });
 }
 
 /** Forgets everything this device cached about the signed-in user (memory cache + profile flag). */
@@ -67,14 +67,14 @@ export async function clearLocalUserData(): Promise<void> {
 }
 
 export async function signOut() {
-  const result = await getSupabaseClient().auth.signOut();
+  const result = await (await getSupabaseClient()).auth.signOut();
   await clearLocalUserData();
   return result;
 }
 
 /** Clears this device's stored session even if the account was deleted remotely. */
 export async function signOutLocally(): Promise<void> {
-  const client = getSupabaseClient();
+  const client = await getSupabaseClient();
   const { error } = await client.auth.signOut({ scope: 'local' });
   const { data, error: sessionError } = await client.auth.getSession();
   if (sessionError) throw sessionError;

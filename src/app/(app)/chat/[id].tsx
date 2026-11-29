@@ -86,7 +86,7 @@ export default function MatchChatScreen() {
         }
         setStatus('ready');
         setLoadedKey(operationKey);
-        removeSubscription = subscribeToMatchMessages(
+        const unsubscribe = await subscribeToMatchMessages(
           matchId,
           () => {
             void refreshMessages().catch(() => {
@@ -109,6 +109,11 @@ export default function MatchChatScreen() {
             if (active) setStatus('error');
           },
         );
+        if (!active) {
+          unsubscribe();
+          return;
+        }
+        removeSubscription = unsubscribe;
         accessTimer = setInterval(() => {
           void getMatchChatRole(matchId)
             .then((currentRole) => {

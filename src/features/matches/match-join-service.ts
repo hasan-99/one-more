@@ -22,7 +22,7 @@ export type WaitlistState = {
 };
 
 export async function loadOwnWaitlistState(matchId: string): Promise<WaitlistState | null> {
-  const { data, error } = await getSupabaseClient().rpc('get_match_waitlist_state', {
+  const { data, error } = await (await getSupabaseClient()).rpc('get_match_waitlist_state', {
     p_match_id: matchId,
   });
   if (error) throw error;
@@ -33,7 +33,7 @@ export async function joinMatchWaitlist(
   matchId: string,
   positionCode: string | null,
 ): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('join_match_waitlist', {
+  const { error } = await (await getSupabaseClient()).rpc('join_match_waitlist', {
     p_match_id: matchId,
     p_position_code: positionCode || undefined,
   });
@@ -41,17 +41,17 @@ export async function joinMatchWaitlist(
 }
 
 export async function leaveMatchWaitlist(matchId: string): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('leave_match_waitlist', { p_match_id: matchId });
+  const { error } = await (await getSupabaseClient()).rpc('leave_match_waitlist', { p_match_id: matchId });
   if (error) throw error;
 }
 
 export async function leaveActiveMatch(matchId: string): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('leave_match', { p_match_id: matchId });
+  const { error } = await (await getSupabaseClient()).rpc('leave_match', { p_match_id: matchId });
   if (error) throw error;
 }
 
 export async function answerWaitlistOffer(offerId: string, accept: boolean): Promise<void> {
-  const client = getSupabaseClient();
+  const client = await getSupabaseClient();
   const { error } = accept
     ? await client.rpc('accept_waitlist_offer', { p_offer_id: offerId })
     : await client.rpc('decline_waitlist_offer', { p_offer_id: offerId });
@@ -62,7 +62,7 @@ export async function loadOwnJoinRequest(
   matchId: string,
   userId: string,
 ): Promise<OwnJoinRequest | null> {
-  const { data, error } = await getSupabaseClient()
+  const { data, error } = await (await getSupabaseClient())
     .from('match_participants')
     .select('id,status,requested_position_slot_id')
     .eq('match_id', matchId)
@@ -76,7 +76,7 @@ export async function loadOwnJoinRequest(
 }
 
 export async function loadMatchJoinRequests(matchId: string): Promise<MatchJoinRequest[]> {
-  const { data, error } = await getSupabaseClient().rpc('get_match_join_requests', {
+  const { data, error } = await (await getSupabaseClient()).rpc('get_match_join_requests', {
     p_match_id: matchId,
   });
   if (error) throw error;
@@ -87,7 +87,7 @@ export async function requestMatchJoin(
   matchId: string,
   positionSlotId: string | null,
 ): Promise<string> {
-  const { data, error } = await getSupabaseClient().rpc('request_match_join', {
+  const { data, error } = await (await getSupabaseClient()).rpc('request_match_join', {
     p_match_id: matchId,
     p_position_slot_id: positionSlotId ?? undefined,
   });
@@ -99,7 +99,7 @@ export async function withdrawMatchJoinRequest(
   matchId: string,
   participantId: string,
 ): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('withdraw_match_join_request', {
+  const { error } = await (await getSupabaseClient()).rpc('withdraw_match_join_request', {
     p_match_id: matchId,
     p_participant_id: participantId,
   });
@@ -111,7 +111,7 @@ export async function reviewMatchJoinRequest(
   participantId: string,
   decision: 'approve' | 'reject',
 ): Promise<'active' | 'rejected'> {
-  const { data, error } = await getSupabaseClient().rpc('review_match_join_request', {
+  const { data, error } = await (await getSupabaseClient()).rpc('review_match_join_request', {
     p_match_id: matchId,
     p_participant_id: participantId,
     p_decision: decision,
