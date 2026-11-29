@@ -86,7 +86,7 @@ The dominant first-load cost remains shared web JavaScript (about 1.7 MiB for ke
 
 ## Remaining issues
 
-- Sign-in's LCP observer has no entry in either profile. FCP is 9.7 seconds under the severe slow profile and 500 ms under the fast profile; route and form rendering pass browser checks. A production trace is still needed to compare real device paints.
+- Sign-in's paint samples varied: the original severe-slow capture reported no LCP, while the final Cyprus-like capture recorded the form heading as FCP/LCP at 508 ms; severe-slow FCP is now 9.33 seconds. The deferred-client browser test confirms the form paints before auth restoration completes. A production trace is still needed to compare real device paints.
 - Shared first-load JavaScript remains about 1.7 MiB uncompressed for app routes (1.1 MiB entry plus 615 KiB common). Further bundle reduction needs dependency-level attribution and real-device validation.
 - Profile transfers 315 KiB of player-card artwork; the image is visible profile content and remained an LCP element in the fast profile. Responsive image variants would require asset/source and native/web visual validation.
 - Staging cache/compression headers were verified after Phase 16 deployment, though a future custom domain/CDN may differ. CLS and true field INP need repeated browser/device or field data.
@@ -100,4 +100,4 @@ The landing CLS values from separate instruments still disagree materially (Ligh
 
 **Phase status:** PARTIAL — targeted client-side fixes and staging behavior verified; the full performance goal remains open due shared-bundle size, unresolved CLS variance, no production-field metrics, and real-device measurement gaps.
 
-**Next phase:** Phase 15–18 follow-up and beta readiness are documented in `docs/IMPLEMENTATION_LOG.md`.
+**Next phase:** None in the current plan. Phases 15–18 and the Phase 14 performance follow-up are recorded in `docs/IMPLEMENTATION_LOG.md`; the external beta gates listed there remain open.
