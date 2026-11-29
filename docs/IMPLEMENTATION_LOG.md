@@ -2425,3 +2425,11 @@
 - **Tried and reverted:** Inter for Greek display text (made Home text cut in the Greek audit); `expo-status-bar` removal (expo-router imports it).
 - **Checks:** tsc PASS, eslint PASS, vitest 73 PASS, build:web PASS, store-compliance + greek-buttons + phase-02 + profile-reference 32 passed / 4 skipped / 0 failed; earlier run of the other app specs 165 passed (3 greek-buttons failures were from the reverted font change).
 - **Not verified:** real devices, console forms, live GitHub Pages (blocked here). Public pages must be pushed to go live.
+
+### 2026-11-29 — Audit follow-up: Greek heading font, 16 KB check, feature graphic
+- **Greek display font:** added `FiraSansCondensed-Bold.ttf` (SIL OFL 1.1, subset to Latin + Greek, 55 KB; OFL text + notices added) and used it for Greek headings (`displayFont('el')`, loaded lazily with the Greek body font). Fixes the web serif fallback without widening text. New unit test `src/theme/typography.test.ts`.
+- **16 KB:** statically verified every native C++ module opts in (see the audit report); real AAB check still needed.
+- **Tap targets:** language switch and bell are already 44 px.
+- **Feature graphic:** draft EN + EL in `docs/store/assets/`.
+- **Checks:** tsc PASS, eslint PASS, vitest 75 PASS, Playwright (all specs except the Supabase-dependent ones) 168 passed / 10 skipped / 0 failed; greek-buttons audit passes at 360/393/430.
+- **Not verified:** real devices; Greek headings on a native build.

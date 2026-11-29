@@ -570,5 +570,6 @@ Optional platform-specific build binaries that are not installed on this machine
 
 - Barlow, Barlow Condensed: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow). SIL Open Font License 1.1 (assets/fonts/Barlow-OFL.txt).
 - Inter: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter). SIL Open Font License 1.1 (assets/fonts/Inter-OFL.txt).
+- Fira Sans Condensed (Bold, subset to Latin + Greek, used for Greek headings): Copyright (c) 2012-2015 The Mozilla Foundation and Telefonica S.A. (https://github.com/mozilla/Fira). SIL Open Font License 1.1 (assets/fonts/FiraSansCondensed-OFL.txt).
 
 The OFL permits commercial use, embedding in apps and modification (subsetting) provided the licence text and copyright notice accompany the fonts and the fonts are not sold on their own. The subsets in assets/fonts keep the original family names; the OFL Reserved Font Name clause is not triggered because these are unmodified glyphs of the same family (subset only).
