@@ -81,7 +81,7 @@ export async function listTeamChallenges(
   cityId?: string,
   format?: number,
 ): Promise<TeamChallenge[]> {
-  const { data, error } = await getSupabaseClient().rpc('list_team_challenges', {
+  const { data, error } = await (await getSupabaseClient()).rpc('list_team_challenges', {
     p_city_id: cityId || undefined,
     p_format: format,
   });
@@ -113,7 +113,7 @@ export async function listTeamChallenges(
 }
 
 export async function loadTeamChallengeDetails(id: string): Promise<TeamChallengeDetails | null> {
-  const { data, error } = await getSupabaseClient().rpc('get_team_challenge_details', {
+  const { data, error } = await (await getSupabaseClient()).rpc('get_team_challenge_details', {
     p_challenge_id: id,
   });
   if (error) throw error;
@@ -183,7 +183,7 @@ export async function createTeamChallenge(input: {
     starts_at: window.startsAt,
     ends_at: window.endsAt,
   })) satisfies Json;
-  const { data, error } = await getSupabaseClient().rpc('create_team_challenge', {
+  const { data, error } = await (await getSupabaseClient()).rpc('create_team_challenge', {
     p_home_team_id: input.homeTeamId,
     p_format: input.format,
     p_city_id: input.cityId,
@@ -201,7 +201,7 @@ export async function requestTeamChallenge(
   challengeId: string,
   awayTeamId: string,
 ): Promise<string> {
-  const { data, error } = await getSupabaseClient().rpc('request_team_challenge', {
+  const { data, error } = await (await getSupabaseClient()).rpc('request_team_challenge', {
     p_challenge_id: challengeId,
     p_away_team_id: awayTeamId,
   });
@@ -213,7 +213,7 @@ export async function respondChallengeRequest(
   requestId: string,
   decision: 'accept' | 'decline',
 ): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('respond_to_challenge_request', {
+  const { error } = await (await getSupabaseClient()).rpc('respond_to_challenge_request', {
     p_request_id: requestId,
     p_decision: decision,
   });
@@ -221,7 +221,7 @@ export async function respondChallengeRequest(
 }
 
 export async function withdrawChallengeRequest(requestId: string): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('withdraw_challenge_request', {
+  const { error } = await (await getSupabaseClient()).rpc('withdraw_challenge_request', {
     p_request_id: requestId,
   });
   if (error) throw error;
@@ -234,7 +234,7 @@ export async function proposeChallengeMatch(input: {
   venueName: string;
   venueAddress: string;
 }): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('propose_challenge_match', {
+  const { error } = await (await getSupabaseClient()).rpc('propose_challenge_match', {
     p_challenge_id: input.challengeId,
     p_starts_at: input.startsAt,
     p_area_id: input.areaId,
@@ -245,7 +245,7 @@ export async function proposeChallengeMatch(input: {
 }
 
 export async function confirmChallengeMatch(challengeId: string): Promise<string> {
-  const { data, error } = await getSupabaseClient().rpc('confirm_challenge_match', {
+  const { data, error } = await (await getSupabaseClient()).rpc('confirm_challenge_match', {
     p_challenge_id: challengeId,
   });
   if (error) throw error;
@@ -253,7 +253,7 @@ export async function confirmChallengeMatch(challengeId: string): Promise<string
 }
 
 export async function cancelTeamChallenge(challengeId: string): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('cancel_team_challenge', {
+  const { error } = await (await getSupabaseClient()).rpc('cancel_team_challenge', {
     p_challenge_id: challengeId,
   });
   if (error) throw error;

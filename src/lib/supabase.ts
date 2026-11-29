@@ -1,7 +1,6 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
-import { authSessionStorage } from '@/lib/native-auth-session-storage';
 import type { Database } from '@/lib/database.types';
 import { updateAuthRefreshForAppState } from '@/auth/session-lifecycle';
 
@@ -24,32 +23,49 @@ export const isSupabaseConfigured = Boolean(
   supabaseUrl && publishableKey && isSecureSupabaseUrl(supabaseUrl),
 );
 
-export const supabase: SupabaseClient<Database> | null =
-  isSupabaseConfigured && supabaseUrl && publishableKey
-    ? createClient<Database>(supabaseUrl, publishableKey, {
-        auth: {
-          ...(Platform.OS === 'web' ? {} : { storage: authSessionStorage }),
-          autoRefreshToken: true,
-          persistSession: true,
-          detectSessionInUrl: Platform.OS === 'web',
-        },
-      })
-    : null;
+let clientPromise: Promise<SupabaseClient<Database>> | null = null;
 
-if (supabase && Platform.OS !== 'web') {
-  if (AppState.currentState === 'active') {
-    updateAuthRefreshForAppState(supabase.auth, AppState.currentState);
-  }
-  AppState.addEventListener('change', (state) => {
-    updateAuthRefreshForAppState(supabase.auth, state);
-  });
-}
-
-export function getSupabaseClient(): SupabaseClient<Database> {
-  if (!supabase) {
+export async function getSupabaseClient(): Promise<SupabaseClient<Database>> {
+  if (!isSupabaseConfigured || !supabaseUrl || !publishableKey) {
     throw new Error(
       'Supabase is not configured. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY.',
     );
   }
-  return supabase;
+
+  if (!clientPromise) {
+    const pending = (async () => {
+      const { createClient } = await import('@supabase/supabase-js');
+      const storage =
+        Platform.OS === 'web'
+          ? undefined
+          : (await import('@/lib/native-auth-session-storage')).authSessionStorage;
+      const client = createClient<Database>(supabaseUrl, publishableKey, {
+        auth: {
+          ...(storage ? { storage } : {}),
+          autoRefreshToken: true,
+          persistSession: true,
+          detectSessionInUrl: Platform.OS === 'web',
+        },
+      });
+
+      if (Platform.OS !== 'web') {
+        if (AppState.currentState === 'active') {
+          updateAuthRefreshForAppState(client.auth, AppState.currentState);
+        }
+        AppState.addEventListener('change', (state) => {
+          updateAuthRefreshForAppState(client.auth, state);
+        });
+      }
+
+      return client;
+    })();
+    clientPromise = pending;
+  }
+
+  try {
+    return await clientPromise;
+  } catch (error) {
+    clientPromise = null;
+    throw error;
+  }
 }

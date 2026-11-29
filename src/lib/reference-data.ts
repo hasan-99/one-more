@@ -6,7 +6,7 @@ const referenceTtlMs = 10 * 60 * 1000;
 
 export function loadCityRows() {
   return cachedRequest('ref:cities', referenceTtlMs, async () => {
-    const result = await getSupabaseClient().from('cities').select('*').order('name_en');
+    const result = await (await getSupabaseClient()).from('cities').select('*').order('name_en');
     if (result.error) throw result.error; // never keep a failed answer
     return result;
   });
@@ -14,7 +14,7 @@ export function loadCityRows() {
 
 export function loadAreaRows() {
   return cachedRequest('ref:areas', referenceTtlMs, async () => {
-    const result = await getSupabaseClient().from('areas').select('*').order('name_en');
+    const result = await (await getSupabaseClient()).from('areas').select('*').order('name_en');
     if (result.error) throw result.error;
     return result;
   });

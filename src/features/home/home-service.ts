@@ -22,7 +22,7 @@ function toHomeMatches(rows: Tables<'match_discovery'>[] | null): HomeMatch[] {
 
 /** Upcoming published games, soonest first. Works signed out. */
 export async function loadHomeMatches(): Promise<HomeMatch[]> {
-  const { data, error } = await getSupabaseClient()
+  const { data, error } = await (await getSupabaseClient())
     .from('match_discovery')
     .select('*')
     .gt('starts_at', new Date().toISOString())
@@ -45,7 +45,7 @@ export async function loadHomePersonal(
   userId: string,
   upcomingRequest: Promise<readonly HomeMatch[]>,
 ): Promise<HomePersonal> {
-  const client = getSupabaseClient();
+  const client = await getSupabaseClient();
   const [places, teams, invites, upcoming] = await Promise.all([
     client
       .from('match_participants')

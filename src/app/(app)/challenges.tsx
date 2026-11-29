@@ -1,5 +1,5 @@
 import { router, useFocusEffect, type Href } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
@@ -24,6 +24,7 @@ const formats = [5, 8, 11] as const;
 export default function ChallengesScreen() {
   const { locale, colors } = useAppPreferences();
   const { session } = useAuth();
+  const userId = session?.user.id ?? null;
   const { showToast } = useToast();
   const copy = translations[locale];
   const styles = useMemo(() => makeStyles(colors), [colors]);
@@ -34,8 +35,10 @@ export default function ChallengesScreen() {
   const [format, setFormat] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const privateLoadSequence = useRef(0);
 
-  const load = useCallback(async () => {
+  const loadPublic = useCallback(async () => {
+    setLoading(true);
     setLoadError(false);
     try {
       const [open, directory] = await Promise.all([
@@ -44,30 +47,49 @@ export default function ChallengesScreen() {
       ]);
       setChallenges(open);
       setCrests(Object.fromEntries(directory.map((team) => [team.teamId, team.crest ?? null])));
-      if (session) {
-        const [mine, complete] = await Promise.all([
-          listMyTeams(),
-          getProfileCompletion(session.user.id),
-        ]);
-        const captained = mine.filter((team) => team.role === 'captain');
-        setCaptainOf(captained.map((team) => team.teamId));
-        setCanPost(complete && captained.length > 0);
-      } else {
-        setCaptainOf([]);
-        setCanPost(false);
-      }
     } catch {
       setLoadError(true);
       showToast(copy.challengeLoadError, 'error');
     } finally {
       setLoading(false);
     }
-  }, [copy.challengeLoadError, session, showToast]);
+  }, [copy.challengeLoadError, showToast]);
+
+  const loadPrivate = useCallback(async () => {
+    const requestSequence = ++privateLoadSequence.current;
+    if (!userId) {
+      setCaptainOf([]);
+      setCanPost(false);
+      return;
+    }
+    try {
+      const [mine, complete] = await Promise.all([
+        listMyTeams(),
+        getProfileCompletion(userId),
+      ]);
+      if (requestSequence !== privateLoadSequence.current) return;
+      const captained = mine.filter((team) => team.role === 'captain');
+      setCaptainOf(captained.map((team) => team.teamId));
+      setCanPost(complete && captained.length > 0);
+    } catch {
+      if (requestSequence !== privateLoadSequence.current) return;
+      showToast(copy.challengeLoadError, 'error');
+    }
+  }, [copy.challengeLoadError, showToast, userId]);
 
   useFocusEffect(
     useCallback(() => {
-      void load();
-    }, [load]),
+      void loadPublic();
+    }, [loadPublic]),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadPrivate();
+      return () => {
+        privateLoadSequence.current += 1;
+      };
+    }, [loadPrivate]),
   );
 
   const visible = challenges.filter((item) => format === null || item.format === format);
@@ -113,7 +135,14 @@ export default function ChallengesScreen() {
       {loading ? (
         <SkeletonList kind="card" count={3} label={copy.chatLoading} />
       ) : loadError ? (
-        <Pressable accessibilityRole="button" onPress={() => void load()} style={styles.retry}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            void loadPublic();
+            void loadPrivate();
+          }}
+          style={styles.retry}
+        >
           <Text style={styles.retryText}>{copy.challengeRetry}</Text>
         </Pressable>
       ) : (

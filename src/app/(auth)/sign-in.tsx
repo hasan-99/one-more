@@ -31,7 +31,7 @@ export default function SignInScreen() {
     if (session && !isLoading && !sessionError) router.replace('/home');
   }, [isLoading, session, sessionError]);
 
-  if (isLoading || session) {
+  if (session) {
     return (
       <AuthPage title={copy.authSessionLoading} description={copy.authProtectedDescription}>
         <View accessibilityRole="progressbar" style={{ alignItems: 'center', padding: 24 }}>
@@ -89,8 +89,8 @@ export default function SignInScreen() {
         />
         {!isConfigured ? <AuthFeedback kind="info">{copy.authUnavailable}</AuthFeedback> : null}
         <AuthButton
-          label={busy ? copy.authSessionLoading : copy.authSignIn}
-          disabled={busy || !isConfigured}
+          label={busy || isLoading ? copy.authSessionLoading : copy.authSignIn}
+          disabled={busy || isLoading || !isConfigured}
           onPress={() => void submit()}
         />
         <View

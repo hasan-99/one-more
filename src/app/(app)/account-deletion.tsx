@@ -48,7 +48,7 @@ export default function AccountDeletionScreen() {
       // send the player to the sign-in page, then end the local session and forget cached data.
       showToast(copy.settingsDeletionRequestSuccess, 'success');
       router.replace('/');
-      await getSupabaseClient()
+      (await getSupabaseClient())
         .auth.signOut({ scope: 'local' })
         .catch(() => undefined);
       await clearLocalUserData();

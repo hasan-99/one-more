@@ -20,7 +20,7 @@ export type ProfileBundle = {
 };
 
 export async function getProfileBundle(userId: string): Promise<ProfileBundle> {
-  const client = getSupabaseClient();
+  const client = await getSupabaseClient();
   const [profile, cities, areas, preferences, notificationPreferences] = await Promise.all([
     client.from('profiles').select('*').eq('id', userId).single(),
     loadCityRows(),
@@ -44,7 +44,7 @@ export async function getProfileBundle(userId: string): Promise<ProfileBundle> {
 }
 
 export async function getProfileCompletion(userId: string): Promise<boolean> {
-  const { data, error } = await getSupabaseClient()
+  const { data, error } = await (await getSupabaseClient())
     .from('profiles')
     .select('onboarding_complete')
     .eq('id', userId)
@@ -54,7 +54,7 @@ export async function getProfileCompletion(userId: string): Promise<boolean> {
 }
 
 export async function saveProfile(userId: string, input: ProfileInput): Promise<void> {
-  const client = getSupabaseClient();
+  const client = await getSupabaseClient();
   const { error: profileError } = await client
     .from('profiles')
     .update({
@@ -94,7 +94,7 @@ export async function saveNotificationPreferences(
     >
   >,
 ): Promise<void> {
-  const { error } = await getSupabaseClient()
+  const { error } = await (await getSupabaseClient())
     .from('notification_preferences')
     .update(values)
     .eq('user_id', userId);
@@ -104,7 +104,7 @@ export async function saveNotificationPreferences(
 export async function getNotificationPreferences(
   userId: string,
 ): Promise<NotificationPreferencesRow> {
-  const { data, error } = await getSupabaseClient()
+  const { data, error } = await (await getSupabaseClient())
     .from('notification_preferences')
     .select('*')
     .eq('user_id', userId)
@@ -116,7 +116,7 @@ export async function getNotificationPreferences(
 export async function getAccountDeletionRequest(
   userId: string,
 ): Promise<AccountDeletionRequestRow | null> {
-  const { data, error } = await getSupabaseClient()
+  const { data, error } = await (await getSupabaseClient())
     .from('account_deletion_requests')
     .select('*')
     .eq('user_id', userId)
@@ -127,19 +127,19 @@ export async function getAccountDeletionRequest(
 }
 
 export async function requestAccountDeletion(): Promise<string> {
-  const { data, error } = await getSupabaseClient().rpc('request_account_deletion');
+  const { data, error } = await (await getSupabaseClient()).rpc('request_account_deletion');
   if (error) throw error;
   return data;
 }
 
 /** Permanently deletes the signed-in user's account and personal data (see migration delete_my_account). */
 export async function deleteMyAccount(): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('delete_my_account');
+  const { error } = await (await getSupabaseClient()).rpc('delete_my_account');
   if (error) throw error;
 }
 
 export async function cancelAccountDeletionRequest(requestId: string): Promise<boolean> {
-  const { data, error } = await getSupabaseClient().rpc('cancel_account_deletion_request', {
+  const { data, error } = await (await getSupabaseClient()).rpc('cancel_account_deletion_request', {
     p_request_id: requestId,
   });
   if (error) throw error;

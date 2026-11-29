@@ -188,6 +188,37 @@ test('password recovery verifies a recovery code before changing the password', 
   expect(savedPassword).toBe(true);
 });
 
+test('sign-in renders before the deferred Supabase client bundle is ready', async ({ page }) => {
+  let releaseClientBundle!: () => void;
+  let clientBundleRequested = false;
+  const clientBundleGate = new Promise<void>((resolve) => {
+    releaseClientBundle = resolve;
+  });
+
+  await page.route('**/*.js', async (route) => {
+    const response = await route.fetch();
+    const body = await response.body();
+    if (body.includes(Buffer.from('GoTrueClient'))) {
+      clientBundleRequested = true;
+      await clientBundleGate;
+    }
+    await route.fulfill({ response, body });
+  });
+
+  const navigation = page.goto('/sign-in');
+  try {
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+    await expect(page.getByLabel('Email address')).toBeVisible();
+    await expect(page.getByLabel('Password')).toBeVisible();
+    await expect.poll(() => clientBundleRequested).toBe(true);
+    await expect(page.getByRole('button', { name: 'Checking your session…' })).toBeDisabled();
+  } finally {
+    releaseClientBundle();
+  }
+  await navigation;
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeEnabled();
+});
+
 test('public privacy content and response headers are bilingual and explicit', async ({
   page,
 }, testInfo) => {

@@ -193,7 +193,7 @@ export function listTeamDirectory(): Promise<TeamDirectoryItem[]> {
 }
 
 async function loadTeamDirectory(): Promise<TeamDirectoryItem[]> {
-  const { data, error } = await getSupabaseClient().rpc('list_team_directory');
+  const { data, error } = await (await getSupabaseClient()).rpc('list_team_directory');
   if (error) throw error;
   return data.map((row) => ({
     teamId: row.team_id,
@@ -209,7 +209,7 @@ async function loadTeamDirectory(): Promise<TeamDirectoryItem[]> {
 }
 
 export async function listMyTeams(): Promise<MyTeam[]> {
-  const { data, error } = await getSupabaseClient().rpc('get_my_teams');
+  const { data, error } = await (await getSupabaseClient()).rpc('get_my_teams');
   if (error) throw error;
   return data.map((row) => ({
     teamId: row.team_id,
@@ -225,7 +225,7 @@ export async function listMyTeams(): Promise<MyTeam[]> {
 }
 
 export async function listMyTeamInvites(): Promise<TeamInvite[]> {
-  const { data, error } = await getSupabaseClient().rpc('get_my_team_invites');
+  const { data, error } = await (await getSupabaseClient()).rpc('get_my_team_invites');
   if (error) throw error;
   return data.map((row) => ({
     inviteId: row.invite_id,
@@ -239,7 +239,7 @@ export async function listMyTeamInvites(): Promise<TeamInvite[]> {
 }
 
 export async function loadTeamDetails(teamId: string): Promise<TeamDetails | null> {
-  const { data, error } = await getSupabaseClient().rpc('get_team_details', { p_team_id: teamId });
+  const { data, error } = await (await getSupabaseClient()).rpc('get_team_details', { p_team_id: teamId });
   if (error) throw error;
   return toTeamDetails(data);
 }
@@ -249,7 +249,7 @@ export async function createTeam(values: {
   cityId: string;
   description: string;
 }): Promise<string> {
-  const { data, error } = await getSupabaseClient().rpc('create_team', {
+  const { data, error } = await (await getSupabaseClient()).rpc('create_team', {
     p_name: values.name,
     p_city_id: values.cityId,
     p_description: values.description || undefined,
@@ -270,7 +270,7 @@ export async function createTeamWithDesign(values: {
   format: 5 | 7 | 8 | 11;
   openToPlayers: boolean;
 }): Promise<string> {
-  const { data, error } = await getSupabaseClient().rpc('create_team_with_design', {
+  const { data, error } = await (await getSupabaseClient()).rpc('create_team_with_design', {
     p_name: values.name,
     p_city_id: values.cityId,
     p_area_id: values.areaId,
@@ -297,7 +297,7 @@ export async function saveTeam(
     description: string;
   },
 ): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('update_team', {
+  const { error } = await (await getSupabaseClient()).rpc('update_team', {
     p_team_id: teamId,
     p_name: values.name,
     p_city_id: values.cityId,
@@ -311,7 +311,7 @@ export async function searchTeamCandidates(
   teamId: string,
   query: string,
 ): Promise<TeamCandidate[]> {
-  const { data, error } = await getSupabaseClient().rpc('search_team_invite_candidates', {
+  const { data, error } = await (await getSupabaseClient()).rpc('search_team_invite_candidates', {
     p_team_id: teamId,
     p_query: query,
   });
@@ -320,7 +320,7 @@ export async function searchTeamCandidates(
 }
 
 export async function inviteTeamMember(teamId: string, userId: string): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('invite_team_member', {
+  const { error } = await (await getSupabaseClient()).rpc('invite_team_member', {
     p_team_id: teamId,
     p_invited_user_id: userId,
   });
@@ -331,7 +331,7 @@ export async function respondTeamInvite(
   inviteId: string,
   decision: 'accept' | 'decline',
 ): Promise<string> {
-  const { data, error } = await getSupabaseClient().rpc('respond_team_invite', {
+  const { data, error } = await (await getSupabaseClient()).rpc('respond_team_invite', {
     p_invite_id: inviteId,
     p_decision: decision,
   });
@@ -341,7 +341,7 @@ export async function respondTeamInvite(
 }
 
 export async function removeTeamMember(teamId: string, memberId: string): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('remove_team_member', {
+  const { error } = await (await getSupabaseClient()).rpc('remove_team_member', {
     p_team_id: teamId,
     p_member_id: memberId,
   });
@@ -350,13 +350,13 @@ export async function removeTeamMember(teamId: string, memberId: string): Promis
 }
 
 export async function leaveTeam(teamId: string): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('leave_team', { p_team_id: teamId });
+  const { error } = await (await getSupabaseClient()).rpc('leave_team', { p_team_id: teamId });
   if (error) throw error;
   invalidateTeamDirectory();
 }
 
 export async function transferTeamCaptain(teamId: string, userId: string): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('transfer_team_captain', {
+  const { error } = await (await getSupabaseClient()).rpc('transfer_team_captain', {
     p_team_id: teamId,
     p_new_captain_user_id: userId,
   });
@@ -364,7 +364,7 @@ export async function transferTeamCaptain(teamId: string, userId: string): Promi
 }
 
 export async function revokeTeamInvite(teamId: string, inviteId: string): Promise<void> {
-  const { error } = await getSupabaseClient().rpc('revoke_team_invite', {
+  const { error } = await (await getSupabaseClient()).rpc('revoke_team_invite', {
     p_team_id: teamId,
     p_invite_id: inviteId,
   });
