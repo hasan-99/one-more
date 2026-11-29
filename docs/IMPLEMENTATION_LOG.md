@@ -2449,3 +2449,10 @@
 - **Fix:** `src/app/(app)/explore.tsx` — removed `alignItems: 'center'` from the list container; header, rows, empty state and footer now centre themselves with `alignSelf: 'center'` + `maxWidth` (same look on web).
 - **Checks:** tsc PASS, eslint PASS; Explore, cache/refresh, navigation, layout-audit, Greek-button and skeleton specs 27 passed / 9 skipped / 0 failed; screenshots at 390 and 1440 px look as before.
 - **Not verified:** on the device itself (no iPhone here). It reaches the phone only after the app is reloaded from a new build or an EAS Update.
+
+### 2026-11-29 — Explore back to the ScrollView layout (replaces the earlier alignSelf attempt)
+- **Why:** the previous fix for the broken Explore on iPhone was a guess (not verifiable here). The owner asked for the layout that worked before, not a patch.
+- **Change:** `src/app/(app)/explore.tsx` — FlatList replaced by a ScrollView whose direct children are the header, the game cards and the footer (the structure used before `d3154e8`, which worked on the phone). The alignSelf additions were removed and `page`/`listItem` styles are as they were. Kept: result cache, pull-to-refresh (`RefreshControl` on native), load-more, error/retry, skeleton.
+- **Trade-off:** Explore no longer virtualizes rows; it is paginated (load-more), so lists stay short. `e2e/performance-navigation.spec.ts` no longer asserts that row 5 is not rendered.
+- **Checks:** tsc PASS, eslint PASS; zz screenshots at 390/1440 identical to before; Explore, cache/refresh, navigation, layout-audit, Greek-button, skeleton specs 31 passed / 9 skipped / 0 failed.
+- **Not verified:** on a physical device. Needs a reload / new EAS Update to reach the phone.

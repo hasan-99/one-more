@@ -3,7 +3,6 @@ import {
   Animated,
   ActivityIndicator,
   Easing,
-  FlatList,
   Modal,
   Platform,
   Pressable,
@@ -347,28 +346,36 @@ export default function ExploreScreen() {
           </View>
         </View>
       ) : null}
-      <FlatList
+      <ScrollView
         testID="explore-match-list"
         style={styles.scroll}
         contentContainerStyle={styles.page}
-        data={matches}
-        keyExtractor={(match) => match.id}
-        renderItem={({ item, index }) => (
-          <View style={styles.listItem}>
-            <MatchCard match={item} index={index} />
-          </View>
-        )}
-        ListHeaderComponent={listHeader}
-        extraData={`${resultResource.refreshing}:${resultResource.error}:${refreshError}`}
-        ListEmptyComponent={listEmpty}
-        ListFooterComponent={listFooter}
-        initialNumToRender={5}
-        maxToRenderPerBatch={5}
-        windowSize={7}
-        refreshControl={Platform.OS === 'web' ? undefined : <RefreshControl refreshing={resultResource.refreshing} onRefresh={refreshSearch} tintColor={colors.accentText} colors={[colors.accentText]} />}
-        onScroll={(event) => { listScrollTop.current = event.nativeEvent.contentOffset.y; }}
+        refreshControl={
+          Platform.OS === 'web' ? undefined : (
+            <RefreshControl
+              refreshing={resultResource.refreshing}
+              onRefresh={refreshSearch}
+              tintColor={colors.accentText}
+              colors={[colors.accentText]}
+            />
+          )
+        }
+        onScroll={(event) => {
+          listScrollTop.current = event.nativeEvent.contentOffset.y;
+        }}
+        scrollEventThrottle={50}
         showsVerticalScrollIndicator={false}
-        />
+      >
+        {listHeader}
+        {matches.length === 0
+          ? listEmpty
+          : matches.map((item, index) => (
+              <View key={item.id} style={styles.listItem}>
+                <MatchCard match={item} index={index} />
+              </View>
+            ))}
+        {listFooter}
+      </ScrollView>
 
       <FilterSheet
         visible={sheet !== null}
@@ -886,14 +893,10 @@ function makeStyles(colors: ThemeColors, locale: Locale) {
     root: { flex: 1, backgroundColor: colors.background },
     scroll: { flex: 1 },
     // Keep the virtualized list footer clear of the elevated mobile tab bar.
-    // No alignItems here: FlatList wraps every row in its own View, and a centred container makes
-    // those wrappers shrink to their content on iOS/Android (narrow card, overflowing header).
-    // Rows stay centred on wide screens through alignSelf + maxWidth below.
-    page: { flexGrow: 1, paddingBottom: 96 },
+    page: { flexGrow: 1, alignItems: 'center', paddingBottom: 96 },
     content: {
       width: '100%',
       maxWidth: 680,
-      alignSelf: 'center',
       paddingHorizontal: 18,
       paddingTop: 20,
       paddingBottom: 28,
@@ -952,9 +955,9 @@ function makeStyles(colors: ThemeColors, locale: Locale) {
     },
     inlineButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
     linkText: { color: colors.accentText, fontFamily: semibold, fontSize: 15, fontWeight: '600' },
-    listItem: { width: '100%', maxWidth: 680, alignSelf: 'center', paddingHorizontal: 18, marginBottom: 12 },
-    listState: { width: '100%', maxWidth: 680, alignSelf: 'center', paddingHorizontal: 18 },
-    listFooter: { width: '100%', maxWidth: 680, alignSelf: 'center', paddingHorizontal: 18, gap: 12, marginBottom: 28 },
+    listItem: { width: '100%', maxWidth: 680, paddingHorizontal: 18, marginBottom: 12 },
+    listState: { width: '100%', maxWidth: 680, paddingHorizontal: 18 },
+    listFooter: { width: '100%', maxWidth: 680, paddingHorizontal: 18, gap: 12, marginBottom: 28 },
     stateBox: { minHeight: 150, justifyContent: 'center', alignItems: 'center', gap: 12 },
     stateText: { color: colors.textSecondary, fontFamily: body, fontSize: 15 },
     emptyBox: {
