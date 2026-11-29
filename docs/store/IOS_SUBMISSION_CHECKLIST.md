@@ -51,7 +51,7 @@ Before submitting, confirm the Apple App Privacy mapping for provider-side IP lo
 
 - Bundle ID: `com.onemore.app`.
 - Production EAS profile: `production`, `environment: production`, iOS device build (`simulator: false`), remote app versioning and auto-increment.
-- Export compliance: `ITSAppUsesNonExemptEncryption=false` is set for the current standard HTTPS-only configuration; confirm the answer against any final native dependencies.
+- Export compliance: `ITSAppUsesNonExemptEncryption=false` is set. The app uses HTTPS plus standard AES-GCM to encrypt the stored session on the device (see `PRIVACY_LABELS.md`); the owner must confirm in App Store Connect that this is exempt (it is not HTTPS-only).
 - Apple signing: EAS production credential inspection for `@hasan-jahouse/one-more`, bundle `com.onemore.app`, found **no iOS credentials set up**. Apple Developer membership/team is not verified because no Apple session/API access is available. Connect an active team, distribution certificate and provisioning profile before a production device build.
 - Production EAS environment now includes the Supabase URL/key, monitored support email, legal publisher name and postal address. The owner confirmed `Hasan Al-Jahouse`, `Larnkos 84, 1046 Nicosia, Cyprus`, and `hasan.cy99@gmail.com`.
 - No production build/TestFlight upload was run: EAS has no signing credentials and Apple access is unavailable. No Apple submission or EAS update was performed.

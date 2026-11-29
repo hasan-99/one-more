@@ -1,8 +1,8 @@
 # Terms of Use
 
-_Language: en. Last updated: 2026-11-16._
+_Language: en. Last updated: 2026-11-29._
 
-These terms govern your use of ONE MORE, published by [CONFIRM: developer or company name]. By creating an account you agree to them and to the Privacy Policy.
+These terms govern your use of ONE MORE, published by Hasan Al-Jahouse. By creating an account you agree to them and to the Privacy Policy.
 
 ## Who can use ONE MORE
 
@@ -16,7 +16,7 @@ ONE MORE connects players to organise and join football games, teams and team ch
 
 Be respectful. Do not harass, threaten, discriminate, spam, impersonate others, post illegal, sexual, violent or hateful content, share other people’s private information, or misuse the service (including automated or excessive requests).
 
-Chats and profiles are user-generated content. You can report any message and block any player. We review reports, may remove content, and may warn, suspend or delete accounts that break these rules. Organisers can remove messages in their games.
+Chats and profiles are user-generated content. You can report any message and block any player. The match organiser can review reports about other participants’ messages and remove them. Reports about organisers, and all open reports, are available to designated ONE MORE safety moderators for review; moderators may remove a message or dismiss a report. To report a safety concern, email hasan.cy99@gmail.com.
 
 ## Playing safely
 
@@ -40,4 +40,4 @@ The service is provided “as is”. Nothing here limits rights you have under c
 
 ## Contact
 
-[CONFIRM: developer or company name], [CONFIRM: support email]. See the Support page for abuse reports and help.
+Hasan Al-Jahouse, hasan.cy99@gmail.com. See the Support page for abuse reports and help.
