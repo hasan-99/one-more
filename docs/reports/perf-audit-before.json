@@ -1,0 +1,50 @@
+{
+  "sign-in": {
+    "finalPath": "/sign-in",
+    "ttfb": 152.9,
+    "fcp": 9944,
+    "lcp": 0,
+    "cls": 0,
+    "inp": 24,
+    "load": 9643.7,
+    "kb": 1930,
+    "jsKb": 1796,
+    "imgKb": 96,
+    "fontKb": 0,
+    "requests": 10,
+    "apiCalls": 0,
+    "dupeApiCalls": 0
+  },
+  "home": {
+    "finalPath": "/home",
+    "ttfb": 152.7,
+    "fcp": 880,
+    "lcp": 1948,
+    "cls": 0.015,
+    "inp": 24,
+    "load": 11719.7,
+    "kb": 2373,
+    "jsKb": 1848,
+    "imgKb": 96,
+    "fontKb": 365,
+    "requests": 18,
+    "apiCalls": 7,
+    "dupeApiCalls": 1
+  },
+  "explore": {
+    "finalPath": "/explore",
+    "ttfb": 152.9,
+    "fcp": 908,
+    "lcp": 12412,
+    "cls": 0.023,
+    "inp": 24,
+    "load": 11772,
+    "kb": 2367,
+    "jsKb": 1842,
+    "imgKb": 96,
+    "fontKb": 365,
+    "requests": 18,
+    "apiCalls": 5,
+    "dupeApiCalls": 1
+  }
+}

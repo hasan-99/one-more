@@ -29,13 +29,16 @@ type AppPreferences = {
 
 const THEME_KEY = 'one-more.theme';
 const LOCALE_KEY = 'one-more.locale';
+const DEFAULT_THEME_PREFERENCE: ThemePreference = 'dark';
 const PreferencesContext = createContext<AppPreferences | null>(null);
 
 export function AppPreferencesProvider({ children }: PropsWithChildren) {
   const systemScheme = useColorScheme();
   const pathname = usePathname();
   const { showToast } = useToast();
-  const [themePreference, setThemePreferenceState] = useState<ThemePreference>('system');
+  const [themePreference, setThemePreferenceState] = useState<ThemePreference>(
+    DEFAULT_THEME_PREFERENCE,
+  );
   const [locale, setLocaleState] = useState<Locale>('en');
   const [preferencesReady, setPreferencesReady] = useState(false);
   const theme: ThemeMode =

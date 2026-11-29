@@ -65,12 +65,7 @@ export default function SignUpScreen() {
     }
   };
   return (
-    <AuthPage
-      title={copy.authSignUpTitle}
-      description={copy.authSignUpDescription}
-      pitchBackdrop
-      scrollable={false}
-    >
+    <AuthPage title={copy.authSignUpTitle} description={copy.authSignUpDescription} pitchBackdrop>
       <AuthForm>
         <AuthField
           label={copy.authName}

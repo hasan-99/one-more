@@ -16,7 +16,7 @@ test('live match discovery filters are accessible, localized and responsive', as
       width,
     );
 
-    await page.getByRole('button', { name: 'Clear filters' }).click();
+    await page.getByRole('button', { name: 'Clear filters' }).first().click();
     await expect(page.getByRole('radio', { name: 'All' })).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByRole('progressbar', { name: 'Finding matches…' })).toBeHidden();
     await page.screenshot({
@@ -36,11 +36,15 @@ test('date and price filters report invalid values without sending a query', asy
     animations: 'disabled',
   });
   await page.getByRole('textbox', { name: 'Maximum price (€)' }).fill('-2');
-  await expect(page.getByText('Enter a price from €0 to €9,999.99.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'More filters' }).getByRole('alert')).toContainText(
+    'Enter a price from €0 to €9,999.99.',
+  );
   await page.getByRole('textbox', { name: 'Maximum price (€)' }).fill('');
   await page.getByRole('textbox', { name: 'From (Cyprus date)' }).fill('2026-04-02');
   await page.getByRole('textbox', { name: 'Through (Cyprus date)' }).fill('2026-04-01');
-  await expect(page.getByText('Enter valid dates in year-month-day format.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'More filters' }).getByRole('alert')).toContainText(
+    'Enter valid dates in year-month-day format.',
+  );
   await expect(page.getByRole('progressbar')).toHaveCount(0);
 });
 

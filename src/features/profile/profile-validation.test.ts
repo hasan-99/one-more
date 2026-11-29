@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { isAvailabilityValue, validateProfileInput, type ProfileInput } from './profile-validation';
+import {
+  isAvailabilityValue,
+  isFormat,
+  isPosition,
+  isSkillLevel,
+  isStrongFoot,
+  validateProfileInput,
+  type ProfileInput,
+} from './profile-validation';
 
 const areaCityById = new Map([
   ['strovolos-id', 'nicosia-id'],
@@ -74,5 +82,18 @@ describe('isAvailabilityValue', () => {
     expect(isAvailabilityValue('tue')).toBe(true);
     expect(isAvailabilityValue('weekday_evening')).toBe(true);
     expect(isAvailabilityValue('someday')).toBe(false);
+  });
+});
+
+describe('profile option guards', () => {
+  it('accepts only documented position, level, foot, and format values', () => {
+    expect(isPosition('midfielder')).toBe(true);
+    expect(isPosition('coach')).toBe(false);
+    expect(isSkillLevel('advanced')).toBe(true);
+    expect(isSkillLevel('professional')).toBe(false);
+    expect(isStrongFoot('both')).toBe(true);
+    expect(isStrongFoot('ambidextrous')).toBe(false);
+    expect(isFormat(11)).toBe(true);
+    expect(isFormat(9)).toBe(false);
   });
 });

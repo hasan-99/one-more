@@ -1,4 +1,4 @@
-import { useFonts } from 'expo-font';
+import { FontDisplay, loadAsync, useFonts } from 'expo-font';
 import { Link, usePathname, type Href } from 'expo-router';
 import { useEffect, useMemo, useState, type PropsWithChildren } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -33,15 +33,31 @@ function activeSection(pathname: string) {
 
 export function AppShell({ children }: PropsWithChildren) {
   const { colors, locale } = useAppPreferences();
-  const [fontsLoaded, fontError] = useFonts({
-    BarlowCondensed_700Bold: require('@/assets/fonts/BarlowCondensed-Bold.ttf'),
-    BarlowCondensed_800ExtraBold: require('@/assets/fonts/BarlowCondensed-ExtraBold.ttf'),
-    Barlow_400Regular: require('@/assets/fonts/Barlow-Regular.ttf'),
-    Barlow_500Medium: require('@/assets/fonts/Barlow-Medium.ttf'),
-    Barlow_600SemiBold: require('@/assets/fonts/Barlow-SemiBold.ttf'),
-    Barlow_800ExtraBoldItalic: require('@/assets/fonts/Barlow-ExtraBoldItalic.ttf'),
-    Inter_400Regular: require('@/assets/fonts/Inter-Regular.ttf'),
-    Inter_600SemiBold: require('@/assets/fonts/Inter-SemiBold.ttf'),
+  useFonts({
+    BarlowCondensed_700Bold: {
+      uri: require('@/assets/fonts/BarlowCondensed-Bold.ttf'),
+      display: FontDisplay.SWAP,
+    },
+    BarlowCondensed_800ExtraBold: {
+      uri: require('@/assets/fonts/BarlowCondensed-ExtraBold.ttf'),
+      display: FontDisplay.SWAP,
+    },
+    Barlow_400Regular: {
+      uri: require('@/assets/fonts/Barlow-Regular.ttf'),
+      display: FontDisplay.SWAP,
+    },
+    Barlow_500Medium: {
+      uri: require('@/assets/fonts/Barlow-Medium.ttf'),
+      display: FontDisplay.SWAP,
+    },
+    Barlow_600SemiBold: {
+      uri: require('@/assets/fonts/Barlow-SemiBold.ttf'),
+      display: FontDisplay.SWAP,
+    },
+    Inter_600SemiBold: {
+      uri: require('@/assets/fonts/Inter-SemiBold.ttf'),
+      display: FontDisplay.SWAP,
+    },
   });
   const pathname = usePathname();
   const { width } = useWindowDimensions();
@@ -50,6 +66,17 @@ export function AppShell({ children }: PropsWithChildren) {
   const copy = translations[locale];
   const active = activeSection(pathname);
   const styles = useMemo(() => makeStyles(colors), [colors]);
+  useEffect(() => {
+    if (locale !== 'el') return;
+    void loadAsync({
+      Inter_400Regular: {
+        uri: require('@/assets/fonts/Inter-Regular.ttf'),
+        display: FontDisplay.SWAP,
+      },
+    }).catch((error: unknown) => {
+      console.error('Unable to load Greek body font.', error);
+    });
+  }, [locale]);
   useEffect(() => {
     const timer = setTimeout(() => setResponsiveLayoutReady(true), 0);
     return () => clearTimeout(timer);
@@ -67,12 +94,6 @@ export function AppShell({ children }: PropsWithChildren) {
     pathname === '/profile-edit' ||
     creatingGame;
   const profileFullBleed = pathname === '/profile';
-
-  if (!fontsLoaded && !fontError) {
-    return (
-      <View style={StyleSheet.flatten([styles.root, { backgroundColor: colors.background }])} />
-    );
-  }
 
   if (immersive) {
     return (

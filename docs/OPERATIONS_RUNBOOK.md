@@ -107,13 +107,13 @@ V1 records a venue and manual booking status/reference. It does not contact venu
 
 ## Known issues before beta
 
-- No hosted Expo preview URL; EAS/Vercel are not authenticated on this machine.
-- Supabase SMTP returns 535; notification worker has no Resend secrets and returns 503.
-- Full authenticated two-user browser acceptance is blocked by email delivery.
-- Android APK build is blocked by Windows C++ path length; no native device smoke. iOS is not tested on this Windows host.
+- Guest Expo Hosting preview is available at [one-more--staging.expo.app](https://one-more--staging.expo.app); the current deployment and smoke evidence are in [`WEB_PREVIEW_SMOKE.md`](WEB_PREVIEW_SMOKE.md). The preview is not production/beta approved.
+- Supabase Auth SMTP accepted a live test and delivered a signup email to the verified owner's mailbox. App-side OTP completion and password-recovery email remain unverified; the `onboarding@resend.dev` sender is owner-test-only. The notification worker still returns 503 because its `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and `APP_BASE_URL` function secrets are absent.
+- Full authenticated two-user browser acceptance has not been run; disposable test identities are unavailable. Local Postgres/pgTAP checks also need Docker. The pending FK-index migration must wait for reconciliation of the 48/52 local/hosted migration timestamp differences.
+- No current installable Android/iOS build is available: the latest Android production build is canceled and its earlier preview expired; the latest iOS build errored during configuration resolution and its older simulator preview expired. No physical Android/iOS device smoke is recorded.
 - No real device OTP end-to-end, production backup/restore rehearsal or true concurrent load stress run.
 - Phase 14 simulated Lighthouse run reported CLS 0.536 while browser observer measured .0023; discrepancy is unresolved.
-- Legal drafts, support contact/process, retention and account-deletion completion policy await owner/legal review.
+- Legal drafts await qualified Cyprus/EU review and owner approval. A public support contact is published, but operational deletion handling, retention and support SLA are not signed off.
 - Account-deletion submission/cancellation work; operational completion requires support/admin action.
 - Android/iOS release IDs/signing and store publishing are not configured.
 

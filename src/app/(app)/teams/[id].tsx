@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 
 import { useToast } from '@/components/toast/ToastProvider';
+import { useAuth } from '@/auth/AuthProvider';
 import { AppPage, EmptyState } from '@/components/layout/AppPage';
 import { loadMatchFilters, type MatchCity } from '@/features/matches/match-service';
 import {
@@ -42,6 +43,7 @@ import { SkeletonList } from '@/components/loading/Skeleton';
 
 export default function TeamDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { session } = useAuth();
   const { locale, colors } = useAppPreferences();
   const { showToast } = useToast();
   const copy = translations[locale];
@@ -61,9 +63,12 @@ export default function TeamDetailsScreen() {
   const scrollRef = useRef<ScrollViewInstance>(null);
 
   const load = useCallback(async () => {
-    if (!id) return;
+    if (!id || !session) return;
     setLoading(true);
     setLoadError(false);
+    setTeam(null);
+    setTeamChallenges([]);
+    setCandidates([]);
     try {
       const [detail, filters] = await Promise.all([loadTeamDetails(id), loadMatchFilters()]);
       setTeam(detail);
@@ -79,7 +84,7 @@ export default function TeamDetailsScreen() {
     } finally {
       setLoading(false);
     }
-  }, [copy.teamLoadError, id, showToast]);
+  }, [copy.teamLoadError, id, session, showToast]);
 
   useEffect(() => {
     const task = setTimeout(() => void load(), 0);
@@ -88,7 +93,7 @@ export default function TeamDetailsScreen() {
 
   // The team's own open challenges load on their own, so a failure here never hides the team.
   useEffect(() => {
-    if (!id) return;
+    if (!id || !session) return;
     let active = true;
     listTeamChallenges()
       .then((all) => {
@@ -100,7 +105,7 @@ export default function TeamDetailsScreen() {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, session]);
 
   const action = async (operation: () => Promise<void>, success: string) => {
     setWorking(true);

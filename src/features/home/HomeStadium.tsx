@@ -17,6 +17,7 @@ import { translations } from '@/i18n';
 import { formatLocalNumber, matchTicketParts } from '@/i18n/format';
 import { useAppPreferences } from '@/preferences/AppPreferencesProvider';
 import { bodyFont, displayFont } from '@/theme/typography';
+import { useNow } from './use-now';
 
 import {
   countdownParts,
@@ -242,13 +243,12 @@ function Pin({
  */
 export function HomeStadium({
   match,
-  now,
   openChip,
 }: {
   match: HomeMatch | null;
-  now: number | null;
   openChip: string | null;
 }) {
+  const now = useNow(1000);
   const { locale } = useAppPreferences();
   const copy = translations[locale];
   const [width, setWidth] = useState(0);

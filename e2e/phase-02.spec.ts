@@ -172,20 +172,34 @@ test('appearance choices live in settings and persist across navigation', async 
   await expect(page.getByRole('button', { name: 'Language: English' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Switch theme to dark' })).toHaveCount(0);
 
-  for (const theme of ['dark', 'light', 'system'] as const) {
+  for (const theme of ['light', 'system', 'dark'] as const) {
     const button = page.getByRole('button', {
       name: `Appearance: ${theme[0].toUpperCase()}${theme.slice(1)}`,
     });
     await button.click();
-    await expect
-      .poll(() => page.evaluate(() => localStorage.getItem('one-more.theme')))
-      .toBe(theme);
     const toast = page.getByRole('status').filter({ hasText: 'Appearance preference saved.' });
     await expect(toast.last()).toBeVisible();
     await toast.last().getByRole('button', { name: 'Dismiss notification' }).click();
     if (theme !== 'system') {
       await expect(page.locator('html')).toHaveCSS('color-scheme', theme);
     }
+    await page.goto('/home');
+    if (theme !== 'system') {
+      await expect(page.locator('html')).toHaveCSS('color-scheme', theme);
+    }
+    await page.goto('/settings');
+    await expect(
+      page.getByRole('button', {
+        name: `Appearance: ${theme[0].toUpperCase()}${theme.slice(1)}`,
+      }),
+    ).not.toHaveCSS(
+      'background-color',
+      await page
+        .getByRole('button', {
+          name: `Appearance: ${theme === 'dark' ? 'Light' : 'Dark'}`,
+        })
+        .evaluate((element) => getComputedStyle(element).backgroundColor),
+    );
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     width,
@@ -197,9 +211,13 @@ test('appearance choices live in settings and persist across navigation', async 
     fullPage: true,
   });
   await page.goto('/home');
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem('one-more.theme')))
-    .toBe('system');
+  await page.goto('/settings');
+  await expect(page.getByRole('button', { name: 'Appearance: Dark' })).not.toHaveCSS(
+    'background-color',
+    await page
+      .getByRole('button', { name: 'Appearance: Light' })
+      .evaluate((element) => getComputedStyle(element).backgroundColor),
+  );
 });
 
 test('main screens localize in Greek', async ({ page }, testInfo) => {

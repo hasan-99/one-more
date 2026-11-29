@@ -1,0 +1,19 @@
+{
+  "profile": {
+    "finalPath": "/profile",
+    "ttfb": 154.8,
+    "fcp": 884,
+    "lcp": 13676,
+    "lcpTarget": "image: player-card-competitive.cc37869bb67c578733c02051cf49447f.jpg",
+    "cls": 0,
+    "inp": 32,
+    "load": 11480.3,
+    "kb": 2501,
+    "jsKb": 1796,
+    "imgKb": 315,
+    "fontKb": 324,
+    "requests": 19,
+    "apiCalls": 7,
+    "dupeApiCalls": 0
+  }
+}

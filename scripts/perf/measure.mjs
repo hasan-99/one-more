@@ -7,6 +7,12 @@ import { writeFileSync } from 'node:fs';
 const label = process.argv[2] ?? 'run';
 const base = process.env.PERF_BASE ?? 'http://127.0.0.1:8090';
 const RUNS = Number(process.env.PERF_RUNS ?? 3);
+const network = {
+  latencyMs: Number(process.env.PERF_LATENCY_MS ?? 150),
+  downloadMbps: Number(process.env.PERF_DOWNLINK_MBPS ?? 1.6),
+  uploadMbps: Number(process.env.PERF_UPLOAD_MBPS ?? 0.75),
+  cpuThrottle: Number(process.env.PERF_CPU_THROTTLE ?? 4),
+};
 const userId = 'e1ac8110-73a3-4f8b-a885-c6fc601e5a0d';
 const iso = new Date().toISOString();
 const soon = (d) => new Date(Date.now() + 864e5 * d).toISOString();
@@ -97,9 +103,19 @@ const wanted = process.env.PERF_PAGES ? process.env.PERF_PAGES.split(',') : null
 const pages = wanted ? allPages.filter((p) => wanted.includes(p[0])) : allPages;
 
 const observer = () => {
-  window.__m = { lcp: 0, cls: 0, fcp: 0, inp: 0 };
-  new PerformanceObserver((l) => {
-    for (const e of l.getEntries()) window.__m.lcp = e.startTime;
+  window.__m = { lcp: 0, lcpTarget: '', cls: 0, fcp: 0, inp: 0 };
+  new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) {
+      window.__m.lcp = entry.startTime;
+      const element = entry.element;
+      const tag = element?.tagName?.toLowerCase() ?? (entry.url ? 'image' : 'unknown');
+      const id = element?.id ? `#${element.id}` : '';
+      const text = element?.textContent?.replace(/\s+/g, ' ').trim().slice(0, 64) ?? '';
+      const image = entry.url ? new URL(entry.url).pathname.split('/').pop() : '';
+      window.__m.lcpTarget = image
+        ? `image: ${image}`
+        : `${tag}${id}${text ? `: ${text}` : ''}`;
+    }
   }).observe({ type: 'largest-contentful-paint', buffered: true });
   new PerformanceObserver((l) => {
     for (const e of l.getEntries()) if (!e.hadRecentInput) window.__m.cls += e.value;
@@ -191,14 +207,17 @@ async function once(browser, [name, path, signed]) {
   await cdp.send('Network.enable');
   await cdp.send('Network.emulateNetworkConditions', {
     offline: false,
-    latency: 150,
-    downloadThroughput: (1.6 * 1024 * 1024) / 8,
-    uploadThroughput: (750 * 1024) / 8,
+    latency: network.latencyMs,
+    downloadThroughput: (network.downloadMbps * 1024 * 1024) / 8,
+    uploadThroughput: (network.uploadMbps * 1024 * 1024) / 8,
   });
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: network.cpuThrottle });
   await page.goto(base + path, { waitUntil: 'load' });
   await page.waitForLoadState('networkidle').catch(() => {});
   await page.waitForTimeout(800);
+  // Let the route's meaningful shell render before sampling paint observers. This is
+  // especially important for auth routes, where session restoration can defer the form.
+  await page.getByRole('heading').first().waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
   // Paint metrics are read BEFORE any interaction so a tap that navigates cannot pollute them.
   const m = await page.evaluate(() => {
     const nav = performance.getEntriesByType('navigation')[0];
@@ -221,7 +240,7 @@ async function once(browser, [name, path, signed]) {
 }
 
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME ?? '/opt/pw-browsers/chromium',
+  executablePath: process.env.CHROME ?? chromium.executablePath(),
 });
 const out = {};
 for (const p of pages) {
@@ -233,6 +252,7 @@ for (const p of pages) {
     ttfb: pick('ttfb'),
     fcp: pick('fcp'),
     lcp: pick('lcp'),
+    lcpTarget: runs[0].lcpTarget,
     cls: pick('cls'),
     inp: pick('inp'),
     load: pick('load'),
@@ -249,5 +269,5 @@ for (const p of pages) {
 await browser.close();
 writeFileSync(
   new URL(`../../docs/reports/perf-${label}.json`, import.meta.url),
-  JSON.stringify(out, null, 2),
+  JSON.stringify({ profile: network, routes: out }, null, 2),
 );

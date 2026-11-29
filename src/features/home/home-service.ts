@@ -43,10 +43,10 @@ export type HomePersonal = {
 /** What belongs to the signed-in player: next game, people waiting on them, teams and invites. */
 export async function loadHomePersonal(
   userId: string,
-  upcoming: readonly HomeMatch[],
+  upcomingRequest: Promise<readonly HomeMatch[]>,
 ): Promise<HomePersonal> {
   const client = getSupabaseClient();
-  const [places, teams, invites] = await Promise.all([
+  const [places, teams, invites, upcoming] = await Promise.all([
     client
       .from('match_participants')
       .select('match_id')
@@ -54,6 +54,7 @@ export async function loadHomePersonal(
       .eq('status', 'active'),
     listMyTeams(),
     listMyTeamInvites(),
+    upcomingRequest,
   ]);
   if (places.error) throw places.error;
   const joinedIds = new Set((places.data ?? []).map((row) => row.match_id));

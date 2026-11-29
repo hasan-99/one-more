@@ -1,5 +1,5 @@
 import type { Json, Tables } from '@/lib/database.types';
-import { cachedRequest } from '@/lib/request-cache';
+import { cachedRequest, clearRequestCache } from '@/lib/request-cache';
 import { getSupabaseClient } from '@/lib/supabase';
 export { validateTeamInput } from './team-validation';
 
@@ -82,6 +82,12 @@ const crestColors: readonly string[] = [
   '#ff8fc0',
   '#b79cff',
 ];
+
+const teamDirectoryTtlMs = 20_000;
+
+function invalidateTeamDirectory(): void {
+  clearRequestCache('team-directory');
+}
 
 function parseCrest(
   shape: unknown,
@@ -181,8 +187,9 @@ function toTeamDetails(value: Json): TeamDetails | null {
 }
 
 export function listTeamDirectory(): Promise<TeamDirectoryItem[]> {
-  // Screens that open together share one request; nothing is kept afterwards (ttl 0).
-  return cachedRequest('team-directory', 0, loadTeamDirectory);
+  // This public directory is shared by Teams and Challenges; a short TTL avoids reloads during
+  // tab navigation. Mutations from this client invalidate it immediately.
+  return cachedRequest('team-directory', teamDirectoryTtlMs, loadTeamDirectory);
 }
 
 async function loadTeamDirectory(): Promise<TeamDirectoryItem[]> {
@@ -248,6 +255,7 @@ export async function createTeam(values: {
     p_description: values.description || undefined,
   });
   if (error) throw error;
+  invalidateTeamDirectory();
   return data;
 }
 
@@ -277,6 +285,7 @@ export async function createTeamWithDesign(values: {
     p_open_to_players: values.openToPlayers,
   });
   if (error) throw error;
+  invalidateTeamDirectory();
   return data;
 }
 
@@ -295,6 +304,7 @@ export async function saveTeam(
     p_description: values.description || undefined,
   });
   if (error) throw error;
+  invalidateTeamDirectory();
 }
 
 export async function searchTeamCandidates(
@@ -326,6 +336,7 @@ export async function respondTeamInvite(
     p_decision: decision,
   });
   if (error) throw error;
+  invalidateTeamDirectory();
   return data;
 }
 
@@ -335,11 +346,13 @@ export async function removeTeamMember(teamId: string, memberId: string): Promis
     p_member_id: memberId,
   });
   if (error) throw error;
+  invalidateTeamDirectory();
 }
 
 export async function leaveTeam(teamId: string): Promise<void> {
   const { error } = await getSupabaseClient().rpc('leave_team', { p_team_id: teamId });
   if (error) throw error;
+  invalidateTeamDirectory();
 }
 
 export async function transferTeamCaptain(teamId: string, userId: string): Promise<void> {

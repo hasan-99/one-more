@@ -38,8 +38,10 @@ export default function AppHomeScreen() {
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const copy = translations[locale];
-  const unread = useUnreadCount();
-  const now = useNow(1000);
+  const unread = useUnreadCount(user?.id ?? null);
+  // Non-countdown home facts only need minute-level updates. The countdown owns its one-second
+  // clock so the greeting, discovery rail and all match cards do not rerender every second.
+  const now = useNow(60_000);
   const [attempt, setAttempt] = useState(0);
   const [games, setGames] = useState<Loaded<HomeMatch[]> | null>(null);
   const [personal, setPersonal] = useState<Loaded<HomePersonal> | null>(null);
@@ -54,32 +56,29 @@ export default function AppHomeScreen() {
 
   useEffect(() => {
     let active = true;
-    void withTimeout(loadHomeMatches(), loadTimeoutMs)
+    const upcomingRequest = loadHomeMatches();
+    void withTimeout(upcomingRequest, loadTimeoutMs)
       .then((value) => {
         if (active) setGames({ key: gamesKey, value });
       })
       .catch(() => {
         if (active) setGames({ key: gamesKey, value: null });
       });
+    if (user) {
+      // Start private requests alongside public discovery. If discovery fails, personal data can
+      // still load and resolve its joined match separately.
+      void withTimeout(loadHomePersonal(user.id, upcomingRequest.catch(() => [])), loadTimeoutMs)
+        .then((value) => {
+          if (active) setPersonal({ key: `${user.id}:${attempt}`, value });
+        })
+        .catch(() => {
+          if (active) setPersonal({ key: `${user.id}:${attempt}`, value: null });
+        });
+    }
     return () => {
       active = false;
     };
-  }, [gamesKey]);
-
-  useEffect(() => {
-    if (!user || !personalKey || gamesLoading) return;
-    let active = true;
-    void withTimeout(loadHomePersonal(user.id, upcoming ?? []), loadTimeoutMs)
-      .then((value) => {
-        if (active) setPersonal({ key: personalKey, value });
-      })
-      .catch(() => {
-        if (active) setPersonal({ key: personalKey, value: null });
-      });
-    return () => {
-      active = false;
-    };
-  }, [gamesLoading, personalKey, upcoming, user]);
+  }, [attempt, gamesKey, user]);
 
   const retry = () => setAttempt((value) => value + 1);
   const next = mine?.value?.next ?? null;
@@ -129,7 +128,7 @@ export default function AppHomeScreen() {
           <SkeletonList kind="detail" label={copy.homeLoading} />
         ) : (
           <Rise delay={80}>
-            <HomeStadium match={next} now={now} openChip={openChip} />
+            <HomeStadium match={next} openChip={openChip} />
           </Rise>
         )}
 

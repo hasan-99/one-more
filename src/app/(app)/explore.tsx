@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type PropsWithChildren, type ReactNode } 
 import {
   Animated,
   Easing,
+  FlatList,
   Modal,
   Pressable,
   ScrollView,
@@ -198,145 +199,148 @@ export default function ExploreScreen() {
     formatOptions.findIndex((size) => size === filters.sideSize),
   );
 
+  const listHeader = (
+    <View style={styles.content}>
+      <Rise style={styles.heading}>
+        <Text accessibilityRole="header" style={styles.title}>
+          {copy.matchListTitleLead}
+          <Text style={{ color: colors.accentText }}>{copy.matchListTitleAccent}</Text>
+        </Text>
+        <Text style={styles.description}>{copy.matchListIntro}</Text>
+      </Rise>
+
+      <Rise delay={100} style={styles.controls}>
+        <SegmentedControl
+          label={copy.matchFormat}
+          index={formatIndex}
+          options={formatOptions.map((size) => ({
+            key: String(size),
+            label: size === null ? copy.matchAllFormatsShort : `${size}v${size}`,
+            onPress: () => update('sideSize', size),
+          }))}
+        />
+        <View style={styles.selectorRow}>
+          <PickerButton
+            label={copy.matchArea}
+            value={selectedArea ? areaName(selectedArea) : copy.matchAllAreasShort}
+            set={Boolean(filters.areaId)}
+            icon="pin"
+            onPress={() => setSheet('area')}
+          />
+          <PickerButton
+            label={copy.matchMoreFilters}
+            value={
+              moreFilterCount
+                ? copy.matchFilterCount.replace('{count}', String(moreFilterCount))
+                : copy.matchNoFilters
+            }
+            set={moreFilterCount > 0}
+            icon="sliders"
+            onPress={() => setSheet('more')}
+          />
+        </View>
+      </Rise>
+
+      {filterError ? (
+        <View accessibilityRole="alert" style={styles.errorBox}>
+          <Text style={styles.errorText}>{copy.matchFiltersLoadError}</Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setFilterAttempt((attempt) => attempt + 1)}
+            style={styles.inlineButton}
+          >
+            <Text style={styles.linkText}>{copy.matchRetry}</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
+      <Rise delay={180} style={styles.resultsHeader}>
+        <View style={styles.resultCount}>
+          <LiveDot color={colors.accentText} />
+          <Text accessibilityLiveRegion="polite" style={styles.resultText}>
+            {loading ? copy.matchLoading : resultLabel}
+          </Text>
+        </View>
+        {anyActive ? (
+          <Pressable accessibilityRole="button" onPress={resetFilters} style={styles.inlineButton}>
+            <Text style={styles.linkText}>{copy.matchClearFilters}</Text>
+          </Pressable>
+        ) : null}
+      </Rise>
+    </View>
+  );
+
+  const listEmpty = invalidQuery ? (
+    <View style={styles.listState}>
+      <View accessibilityRole="alert" style={styles.emptyBox}>
+        <Text style={styles.errorText}>
+          {invalidDate ? copy.matchFilterDateInvalid : copy.matchFilterPriceInvalid}
+        </Text>
+        <Pressable accessibilityRole="button" onPress={() => setSheet('more')} style={styles.inlineButton}>
+          <Text style={styles.linkText}>{copy.matchMoreFilters}</Text>
+        </Pressable>
+      </View>
+    </View>
+  ) : loading ? (
+    <View style={styles.listState}><SkeletonList kind="card" count={3} label={copy.matchLoading} /></View>
+  ) : loadError ? (
+    <View accessibilityRole="alert" style={styles.listState}>
+      <View style={styles.emptyBox}>
+        <Text style={styles.emptyTitle}>{copy.matchLoadError}</Text>
+        <LimeButton label={copy.matchRetry} onPress={() => setSearchAttempt((attempt) => attempt + 1)} />
+      </View>
+    </View>
+  ) : (
+    <View style={styles.listState}>
+      <Rise style={styles.emptyBox}>
+        <BouncingBall colors={colors} />
+        <Text style={styles.emptyTitle}>{copy.matchEmptyTitle}</Text>
+        <Text style={styles.emptyCopy}>{copy.matchEmptyCopy}</Text>
+        {anyActive ? <LimeButton label={copy.matchClearFilters} onPress={resetFilters} /> : null}
+      </Rise>
+    </View>
+  );
+
+  const listFooter = (
+    <View style={styles.listFooter}>
+      {loadError && matches.length > 0 ? (
+        <View accessibilityRole="alert" style={styles.errorBox}>
+          <Text style={styles.errorText}>{copy.matchLoadError}</Text>
+          <Pressable accessibilityRole="button" onPress={() => void loadNextPage()} style={styles.inlineButton}>
+            <Text style={styles.linkText}>{copy.matchRetry}</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      {hasMore ? (
+        <LimeButton
+          label={loadingMore ? copy.matchLoading : copy.matchLoadMore}
+          onPress={() => void loadNextPage()}
+          disabled={loadingMore}
+        />
+      ) : null}
+    </View>
+  );
+
   return (
     <View style={styles.root}>
-      <ScrollView
+      <FlatList
         style={styles.scroll}
         contentContainerStyle={styles.page}
+        data={matches}
+        keyExtractor={(match) => match.id}
+        renderItem={({ item, index }) => (
+          <View style={styles.listItem}>
+            <MatchCard match={item} index={index} />
+          </View>
+        )}
+        ListHeaderComponent={listHeader}
+        ListEmptyComponent={listEmpty}
+        ListFooterComponent={listFooter}
+        initialNumToRender={5}
+        maxToRenderPerBatch={5}
+        windowSize={7}
         showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.content}>
-          <Rise style={styles.heading}>
-            <Text accessibilityRole="header" style={styles.title}>
-              {copy.matchListTitleLead}
-              <Text style={{ color: colors.accentText }}>{copy.matchListTitleAccent}</Text>
-            </Text>
-            <Text style={styles.description}>{copy.matchListIntro}</Text>
-          </Rise>
-
-          <Rise delay={100} style={styles.controls}>
-            <SegmentedControl
-              label={copy.matchFormat}
-              index={formatIndex}
-              options={formatOptions.map((size) => ({
-                key: String(size),
-                label: size === null ? copy.matchAllFormatsShort : `${size}v${size}`,
-                onPress: () => update('sideSize', size),
-              }))}
-            />
-            <View style={styles.selectorRow}>
-              <PickerButton
-                label={copy.matchArea}
-                value={selectedArea ? areaName(selectedArea) : copy.matchAllAreasShort}
-                set={Boolean(filters.areaId)}
-                icon="pin"
-                onPress={() => setSheet('area')}
-              />
-              <PickerButton
-                label={copy.matchMoreFilters}
-                value={
-                  moreFilterCount
-                    ? copy.matchFilterCount.replace('{count}', String(moreFilterCount))
-                    : copy.matchNoFilters
-                }
-                set={moreFilterCount > 0}
-                icon="sliders"
-                onPress={() => setSheet('more')}
-              />
-            </View>
-          </Rise>
-
-          {filterError ? (
-            <View accessibilityRole="alert" style={styles.errorBox}>
-              <Text style={styles.errorText}>{copy.matchFiltersLoadError}</Text>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setFilterAttempt((attempt) => attempt + 1)}
-                style={styles.inlineButton}
-              >
-                <Text style={styles.linkText}>{copy.matchRetry}</Text>
-              </Pressable>
-            </View>
-          ) : null}
-
-          <Rise delay={180} style={styles.resultsHeader}>
-            <View style={styles.resultCount}>
-              <LiveDot color={colors.accentText} />
-              <Text accessibilityLiveRegion="polite" style={styles.resultText}>
-                {loading ? copy.matchLoading : resultLabel}
-              </Text>
-            </View>
-            {anyActive ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={resetFilters}
-                style={styles.inlineButton}
-              >
-                <Text style={styles.linkText}>{copy.matchClearFilters}</Text>
-              </Pressable>
-            ) : null}
-          </Rise>
-
-          {invalidQuery ? (
-            <View accessibilityRole="alert" style={styles.errorBox}>
-              <Text style={styles.errorText}>
-                {invalidDate ? copy.matchFilterDateInvalid : copy.matchFilterPriceInvalid}
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setSheet('more')}
-                style={styles.inlineButton}
-              >
-                <Text style={styles.linkText}>{copy.matchMoreFilters}</Text>
-              </Pressable>
-            </View>
-          ) : loading ? (
-            <SkeletonList kind="card" count={3} label={copy.matchLoading} />
-          ) : loadError && matches.length === 0 ? (
-            <View accessibilityRole="alert" style={styles.emptyBox}>
-              <Text style={styles.emptyTitle}>{copy.matchLoadError}</Text>
-              <LimeButton
-                label={copy.matchRetry}
-                onPress={() => setSearchAttempt((attempt) => attempt + 1)}
-              />
-            </View>
-          ) : matches.length === 0 ? (
-            <Rise style={styles.emptyBox}>
-              <BouncingBall colors={colors} />
-              <Text style={styles.emptyTitle}>{copy.matchEmptyTitle}</Text>
-              <Text style={styles.emptyCopy}>{copy.matchEmptyCopy}</Text>
-              {anyActive ? (
-                <LimeButton label={copy.matchClearFilters} onPress={resetFilters} />
-              ) : null}
-            </Rise>
-          ) : (
-            <View style={styles.results}>
-              {matches.map((match, index) => (
-                <MatchCard key={match.id} match={match} index={index} />
-              ))}
-              {loadError ? (
-                <View accessibilityRole="alert" style={styles.errorBox}>
-                  <Text style={styles.errorText}>{copy.matchLoadError}</Text>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => void loadNextPage()}
-                    style={styles.inlineButton}
-                  >
-                    <Text style={styles.linkText}>{copy.matchRetry}</Text>
-                  </Pressable>
-                </View>
-              ) : null}
-              {hasMore ? (
-                <LimeButton
-                  label={loadingMore ? copy.matchLoading : copy.matchLoadMore}
-                  onPress={() => void loadNextPage()}
-                  disabled={loadingMore}
-                />
-              ) : null}
-            </View>
-          )}
-        </View>
-      </ScrollView>
+        />
 
       <FilterSheet
         visible={sheet !== null}
@@ -853,7 +857,8 @@ function makeStyles(colors: ThemeColors, locale: Locale) {
   return StyleSheet.create({
     root: { flex: 1, backgroundColor: colors.background },
     scroll: { flex: 1 },
-    page: { flexGrow: 1, alignItems: 'center' },
+    // Keep the virtualized list footer clear of the elevated mobile tab bar.
+    page: { flexGrow: 1, alignItems: 'center', paddingBottom: 96 },
     content: {
       width: '100%',
       maxWidth: 680,
@@ -915,7 +920,9 @@ function makeStyles(colors: ThemeColors, locale: Locale) {
     },
     inlineButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
     linkText: { color: colors.accentText, fontFamily: semibold, fontSize: 15, fontWeight: '600' },
-    results: { width: '100%', gap: 12 },
+    listItem: { width: '100%', maxWidth: 680, paddingHorizontal: 18, marginBottom: 12 },
+    listState: { width: '100%', maxWidth: 680, paddingHorizontal: 18 },
+    listFooter: { width: '100%', maxWidth: 680, paddingHorizontal: 18, gap: 12, marginBottom: 28 },
     stateBox: { minHeight: 150, justifyContent: 'center', alignItems: 'center', gap: 12 },
     stateText: { color: colors.textSecondary, fontFamily: body, fontSize: 15 },
     emptyBox: {

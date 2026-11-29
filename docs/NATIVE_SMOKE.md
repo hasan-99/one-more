@@ -2,9 +2,11 @@
 
 ## Phase 17 result
 
-- Android EAS internal APK: PASS for the multi-ABI build. Artifact: <https://expo.dev/accounts/hasan-jahouse/projects/one-more/builds/e6c7a28b-30bc-484e-b4cb-4cd41881a71a>. EAS uses a remotely stored keystore. Local Windows full-ABI builds can still hit the 260-character generated-path limit.
+- **Current availability (2026-11-29):** the latest Android production build is canceled and the previous internal preview artifact is expired; there is no current installable Android artifact. A previous multi-ABI build listed below is historical evidence only and is not a current smoke target.
+- **Current availability (2026-11-29):** the latest iOS build errored during build-configuration resolution; its older simulator preview is expired. There is no current installable iOS artifact. A physical iPhone build still requires an Apple Developer team and registered device.
+- Historical Android multi-ABI build: <https://expo.dev/accounts/hasan-jahouse/projects/one-more/builds/e6c7a28b-30bc-484e-b4cb-4cd41881a71a>. EAS uses a remotely stored keystore. This is not evidence of a currently available installable build.
 - Android install/device smoke: NOT TESTED; `adb devices -l` listed no connected devices. No emulator is installed or running.
-- iOS Simulator EAS build: PASS; artifact: <https://expo.dev/accounts/hasan-jahouse/projects/one-more/builds/c197b894-d75a-44d0-bad5-c0eba8e34d31>. It has not been launched in a simulator or on an iPhone because this Windows host has no macOS/Xcode runtime.
+- Historical iOS Simulator build: <https://expo.dev/accounts/hasan-jahouse/projects/one-more/builds/c197b894-d75a-44d0-bad5-c0eba8e34d31>. It has not been launched in a simulator or on an iPhone because this Windows host has no macOS/Xcode runtime, and the artifact is expired.
 - Physical iPhone build: NOT BUILT; the iOS Simulator artifact cannot install on a real iPhone. EAS reports `No Apple teams found for account hasan-jahouse`; the interactive development build also stops until an Apple Developer account is connected and an iPhone is provisioned.
 - Expo Simulators cloud session: BLOCKED; `eas simulator:availability --json` returned `available: false` for `hasan-jahouse`. Do not call `simulator:start` until Expo enables access.
 - Auth email delivery: Resend accepted SMTP and a signup confirmation email arrived at the verified owner mailbox. The connected mail tool redacted the OTP, so app-side verification and native OTP are still NOT TESTED.

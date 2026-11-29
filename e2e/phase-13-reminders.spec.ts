@@ -5,9 +5,9 @@ test('match reminder links render the public match page in both locales without 
   page,
 }) => {
   await page.goto('/matches/private-reminder');
-  await expect(page.getByRole('heading', { name: 'Match details', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Game details', exact: true })).toBeVisible();
   await expect(page.getByText('This game is unavailable or has already started.')).toBeVisible();
-  await page.getByRole('button', { name: 'Language: Ελληνικά' }).click();
+  await page.getByRole('button', { name: 'Language: English' }).click();
   await expect(
     page.getByRole('heading', { name: 'Λεπτομέρειες αγώνα', exact: true }),
   ).toBeVisible();

@@ -40,6 +40,8 @@ Then start the app:
 npm run dev:web
 ```
 
+Open `http://localhost:8091`. The development server uses port 8091 by default to avoid conflicts with other Expo projects; pass `--port <number>` after `npm run dev:web --` to choose another port.
+
 Use `npm run preview:web` to build and serve the production-mode export locally at `http://localhost:8080`. This is a local preview, not a hosted deployment. The landing-page sample match is labeled as demo content.
 
 ## Supabase schema

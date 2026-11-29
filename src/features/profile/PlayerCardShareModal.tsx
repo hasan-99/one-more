@@ -1,7 +1,5 @@
-import * as FileSystem from 'expo-file-system/legacy';
-import * as MediaLibrary from 'expo-media-library/legacy';
-import * as Sharing from 'expo-sharing';
-import { useRef, useState } from 'react';
+import { FontDisplay, loadAsync } from 'expo-font';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -52,6 +50,23 @@ export type PlayerCardData = {
   days: boolean[];
   dayLetters: string[];
 };
+
+let playerCardFontRequest: Promise<void> | null = null;
+
+function loadPlayerCardFont(): Promise<void> {
+  if (!playerCardFontRequest) {
+    playerCardFontRequest = loadAsync({
+      Barlow_800ExtraBoldItalic: {
+        uri: require('@/assets/fonts/Barlow-ExtraBoldItalic.ttf'),
+        display: FontDisplay.SWAP,
+      },
+    }).catch((error: unknown) => {
+      playerCardFontRequest = null;
+      throw error;
+    });
+  }
+  return playerCardFontRequest;
+}
 
 type PlayerCardShareModalProps = PlayerCardData & {
   visible: boolean;
@@ -110,6 +125,7 @@ export function usePlayerCardActions(copy: Copy) {
   const handleAction = async (action: 'share' | 'save') => {
     setBusyAction(action);
     try {
+      await loadPlayerCardFont();
       const base64 = await exportCard();
       if (Platform.OS === 'web') {
         const file = new File(
@@ -126,11 +142,13 @@ export function usePlayerCardActions(copy: Copy) {
         return;
       }
 
+      const FileSystem = await import('expo-file-system/legacy');
       const fileUri = `${FileSystem.cacheDirectory}one-more-player-card-${new Date().getTime()}.png`;
       await FileSystem.writeAsStringAsync(fileUri, base64, {
         encoding: FileSystem.EncodingType.Base64,
       });
       if (action === 'share') {
+        const Sharing = await import('expo-sharing');
         if (!(await Sharing.isAvailableAsync())) throw new Error('System sharing is unavailable.');
         await Sharing.shareAsync(fileUri, {
           mimeType: 'image/png',
@@ -139,12 +157,15 @@ export function usePlayerCardActions(copy: Copy) {
         });
       } else {
         try {
+          const MediaLibrary = await import('expo-media-library/legacy');
           await MediaLibrary.saveToLibraryAsync(fileUri);
           showToast(copy.profileCardSaved, 'success');
         } catch (saveError) {
           // Android builds do not request broad photo access (Google Play policy), so if the system
           // refuses the direct save, hand the image to the share sheet, which can save it too.
-          if (Platform.OS !== 'android' || !(await Sharing.isAvailableAsync())) throw saveError;
+          if (Platform.OS !== 'android') throw saveError;
+          const Sharing = await import('expo-sharing');
+          if (!(await Sharing.isAvailableAsync())) throw saveError;
           await Sharing.shareAsync(fileUri, {
             mimeType: 'image/png',
             dialogTitle: copy.profileShareCardTitle,
@@ -168,6 +189,7 @@ export function PlayerCardShareModal({
   ...card
 }: PlayerCardShareModalProps) {
   const { locale } = useAppPreferences();
+  const { showToast } = useToast();
   const insets = useSafeAreaInsets();
   const { cardRef, busyAction, handleAction } = usePlayerCardActions(copy);
   const reveal = useEntrance(800, 120, Easing.bezier(0.2, 1.2, 0.3, 1), visible);
@@ -175,6 +197,19 @@ export function PlayerCardShareModal({
 
   const cardName = card.name.trim() || (locale === 'en' ? 'ONE MORE Player' : 'Παίκτης ONE MORE');
   const semibold = bodyFont(locale, 'semibold');
+
+  useEffect(() => {
+    if (!visible) return;
+    let active = true;
+    void loadPlayerCardFont().catch((error: unknown) => {
+      if (!active) return;
+      console.error('Unable to load the player-card font.', error);
+      showToast(copy.profileCardSaveError, 'error');
+    });
+    return () => {
+      active = false;
+    };
+  }, [copy.profileCardSaveError, showToast, visible]);
 
   const available = {
     width: windowWidth,

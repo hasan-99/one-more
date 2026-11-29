@@ -1,5 +1,5 @@
-import { PlayerOnboarding } from '@/features/profile/PlayerOnboarding';
+import { ProfileOnboardingRoute } from '@/features/profile/profile-onboarding-route';
 
 export default function ProfileEditScreen() {
-  return <PlayerOnboarding mode="edit" />;
+  return <ProfileOnboardingRoute mode="edit" />;
 }
