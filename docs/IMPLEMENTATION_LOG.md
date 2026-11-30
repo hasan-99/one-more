@@ -1483,6 +1483,7 @@
 - **Security verification:** No token is written to app logs or non-secure native storage. Supabase Auth keeps using its existing secure session store and refresh-token handling. Published only to iOS `preview`; no store build or submission.
 - **Remaining issues:** Refresh Expo Go on iPhone and close/reopen the app to confirm the signed-in account opens directly. If the app still requests login, capture the screen and note whether it was backgrounded or fully closed; that distinguishes a session restore issue from server session expiry.
 - **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
 ### 2026-11-14 — Phase 17 Share player profile card
 
 - **Phase:** 17 — Authenticated Profile player card sharing; Phase 18 not started.
@@ -1592,6 +1593,7 @@
 - **Security verification:** Migration only widens the accepted values for `user_preferences.availability_slots`; it does not change RLS or grants. The migration and pgTAP tests were not applied/run because there is no connected Supabase test database. No Expo publish or database deployment was performed.
 - **Remaining issues:** Apply and test the migration separately in an approved Supabase environment. Publish the merged app to Expo preview when requested; physical-device review remains open.
 - **Next phase:** Continue Phase 17 after device review; Phase 18 not started.
+
 ### 2026-11-14 — Phase 17 Player card v5 (user's own design as template)
 
 - **Summary:** The user's supplied card design image is now the card background (`assets/images/player-card-template.jpg`, 1024×1536). Its demo text, jersey print, position pill, location, stat labels, level bars, foot icon, days, formats and the Share/Save buttons were removed with OpenCV inpainting; the app draws each player's real data in the same positions (surname and number on the jersey, italic name, position pill, location, foot/level/position, availability days, chosen formats, Player ID). Added Barlow ExtraBold Italic (OFL). Exports a 1024×1536 PNG on web (fonts/images inlined) and via `toDataURL` on native.
@@ -1798,6 +1800,7 @@
 - Game page: the organizer's request list, the player's own join state and the waitlist state load independently, so a failure of the player-side lookups no longer shows "Player requests could not be loaded" for the organizer (only a failure of `get_match_join_requests` does).
 
 ## Phase 17 — Edit game via wizard + fixed action bar
+
 - Edit game now opens the same step wizard (`/create?matchId=…`), preloaded; status, notes, booking, positions kept; step bars jump between steps; old MatchForm removed; 7v7/skill level not editable.
 - Game page: fixed bottom bar (Request to join / Edit game / Chat).
 - Checks: tsc, eslint, prettier, vitest 39/39, Playwright create-game + create-team + layout-audit 26/26 (mocked Supabase). Browser: desktop + mobile via Playwright.
@@ -1805,6 +1808,7 @@
 - Next: publish OTA, apply migrations.
 
 ## Phase 17 — Explore game card (scoreboard design)
+
 - `MatchCard` redesigned: format + game name + price, venue/area + pitch status, scoreboard (day and kick-off time), places bar (joined / held by organizer / open), one button. Status stickers: YOUR GAME, LAST PLACE, FULL; card colour follows the sticker. Full games offer the waitlist (opens the game page).
 - Fixes the missing kick-off time ("Mon 16 Nov, :") by building the time with separate Intl formats (`matchTicketParts` in `src/i18n/format.ts`).
 - New EN/EL keys: matchSticker*, matchKickoff, matchJoinedOf, matchHeldByOrganizer, matchViewDetails, matchFullWaitlistOpen.
@@ -1813,6 +1817,7 @@
 - Next: publish OTA.
 
 ## Phase 17 — Challenges redesign
+
 - `/challenges`: title row with "+ Challenge", format chips (All, 5v5, 8v8, 11v11 — 7v7 removed), face-off cards (`ChallengeCard`: home crest vs dashed open spot, area, time slots, note, request count, stickers YOUR CHALLENGE / NEW), designed empty state.
 - `/challenges/create`: four steps (team, area + format, day + from/until slots up to 5, review with preview + note) and a success screen. No typed dates, no skill level (RPC called with null). Slot helpers in `challenge-slots.ts` (Cyprus dates, ≥90 min, tested).
 - Team page: new "Challenges" section listing the team's open challenges; captain's ⚔ button opens the new flow.
@@ -1821,87 +1826,107 @@
 - Not verified: live backend, `/challenges/[id]` page (not redesigned), team-page block on device.
 
 ## Phase 17 — Challenges inside Teams
+
 - Challenge pages (`/challenges`, `/challenges/[id]`) now open with a back button (new `BackButton`, `AppPage backHref`) and keep the Teams tab highlighted.
 - Teams page: the captain banner and three small cards are replaced by one challenge card, "See all ›" and a "Post a challenge" button (opens `/challenges/create`).
 - Card team names wrap to two lines (fixes the Greek 360px cut-text audit).
 - Checks: tsc, eslint, prettier, vitest 42/42; Playwright challenges (incl. teams page + back button), layout-audit, create-game pass (mocked Supabase). Not verified on device or live backend.
 
 ## Phase 17 — Challenge details redesign
+
 - `/challenges/[id]` rebuilt: back button, face-off card (`FaceOff`, shared with the list card) with status sticker, four-stage progress (Posted, Opponent, Time & pitch, Match ready) and one panel per stage/viewer: requests with accept/decline and cancel (home captain); play-as + request (other captain); waiting + withdraw; propose exact kick-off (day chips from the slots, ±30 min stepper clamped to the slot, area chips, pitch name and address); confirm proposal; match ready with link; closed states.
 - All existing RPC calls unchanged; kick-off is sent as an instant inside the chosen slot. No "decline proposal" (no backend for it).
 - Checks: tsc, eslint, prettier, vitest 42/42; Playwright challenges (details as home captain incl. accept payload, as other captain incl. confirm view), layout-audit, create-game pass (mocked Supabase). Not verified on device or live backend; propose/confirm submit paths not exercised in e2e.
 
 ## Phase 17 — Game page cleanup
+
 - Removed the venue/booking-disclosure card, the Match chat card and the Organizer controls card from the game page. Edit and chat stay in the fixed bottom bar; notes show as a plain line when present; organizer "Cancel match" stays as a text button at the bottom with its confirm step.
 - Checks: tsc, eslint, prettier clean; Playwright create-game + layout-audit pass (mocked Supabase).
 
 ## Phase 17 — Challenge creation: three steps
+
 - Steps "your team" and "where and what" merged into one ("Team, area and format"). Creation is now 3 steps: team + area + format, when, review and publish.
 - Checks: tsc, eslint, prettier, vitest 42/42; Playwright challenges (3-step create with payload, step one screenshot, Greek 360), layout-audit pass (mocked Supabase).
 
 ## Phase 17 — Teams page post-a-challenge banner
+
 - The lime "FOR CAPTAINS / Throw down a challenge" banner is back on the Teams page (captains), above the challenges section; its button opens `/challenges/create`. Copy now says "a day, a format, an area" (no level).
 - Checks: tsc, eslint, prettier clean; Playwright challenges + layout-audit 22/22 (mocked Supabase).
 
 ## Phase 17 — Challenge creation: city then area
+
 - Step one is now team, then city, then the areas of that city (area clears when the city changes; Next stays off until an area is chosen), then format. The chosen city is sent as `p_city_id`.
 - New migration `20261116090000_challenge_any_city.sql` (not applied from the sandbox): `create_team_challenge` no longer requires the challenge city to equal the team's city (area must still belong to the city), and `request_team_challenge` no longer requires the asking team to be in the challenge's city. Until it is applied, posting in a city other than the team's own fails with the generic error toast; the team's own city keeps working.
 - Checks: tsc, eslint, prettier, vitest 42/42; Playwright challenges + layout-audit 22/22 (mocked Supabase; only one city in the fixture, so switching city was not exercised in e2e).
 
 ## Phase 17 — Challenges header: one row
+
 - `/challenges` header is one row: back button, title, square "+" button (aria-label "Post a challenge", captains only). Greek uses the short title "Προκλήσεις" (`challengeHeaderTitle`) so it never cuts at 360px.
 - Checks: tsc, eslint, prettier, vitest 42/42; Playwright challenges (row alignment asserted) + layout-audit 22/22 (mocked Supabase).
 
 ## Security hardening
+
 - Headers (HSTS, CSP, COOP, CORP) in `app.json`; HTTPS-only Supabase URL guard; password policy 8+ with letter and digit (client + `config.toml`); Auth rate limits and OTP expiry 30 min in `config.toml`; migration `20261117090000_security_hardening.sql` (per-user insert rate limits, match price 0-500; not applied from the sandbox); six unused packages removed; full report in `docs/reports/security-audit-2026-11.md`.
 - Checks: tsc, eslint, vitest 42/42; Playwright auth + security-headers (30/30 desktop+mobile) and challenges/create-game/layout-audit (mobile) pass; `npm audit` 0 vulnerabilities; web build OK; migration tested on scratch PostgreSQL 16 only; pgTAP not run.
 
 ## Performance and navigation
+
 - Measured 7 key pages before/after (`scripts/perf/measure.mjs`, `docs/reports/performance-2026-11.md`): page weight about -52%, full load on throttled 4G -27%, no duplicate API calls on Create game. Changes: 256 px logo and favicon, subset fonts, in-memory request cache for cities/areas, web stub for native-only landing, two unused components removed, skip link + main landmark, prefetch on main nav.
 - Checks: tsc, eslint, vitest 46/46, Playwright mobile (navigation, security headers, auth, challenges, create game, onboarding, profile, layout audit). JS bundle not reduced (remaining issue).
 
 ## Store compliance audit
+
 - Real in-app account deletion (`delete_my_account`), user blocking (`block_user` and friends), full Privacy/Terms/Support/Deletion/Licences pages (EN+GL) with links on landing, sign-up and Settings, Android permissions reduced to INTERNET + VIBRATE, iOS Face ID string removed, privacy manifest, opaque/adaptive icons, production EAS profile, store docs (`docs/store/`), report `docs/reports/store-compliance-2026-11.md`.
 - Checks: tsc, eslint, vitest 50/50, Playwright store-compliance 20/20, regression 47 pass / 4 pre-existing failures (same on the earlier build), expo prebuild android+ios inspected. New migrations not applied; SQL tested on scratch PostgreSQL only. No real-device or store-console verification.
 
 ## Stale e2e tests updated
+
 - `landing.spec`, `phase-02` (main navigation, Greek) and `phase-10-teams` updated to current behaviour and a mocked backend; all pass (desktop + mobile). No app code changed.
 
 ## Bundle and font follow-ups
+
 - Greek copy (`el.ts`, about 150 KB) loads on demand via `loadLocale` (English users never download it); legal texts load only on legal pages; native landing fonts are embedded (no Google Fonts request, verified in Chromium with zero external requests). Shared JS chunk 860 KB -> 639 KB raw; entry unchanged.
 - Checks: tsc, eslint, vitest 50/50; Playwright mobile 55 passed / 1 skipped (navigation, Greek, legal pages, auth, challenges, create game, layout audit, onboarding, notifications). Not tested on a device.
 
 ## Startup loader and game page footer
+
 - App launch: returning users no longer wait on the profile check (saved answer per user, re-verified in the background; incomplete profile still redirects to onboarding); first launch shows a spinner instead of a full card. Tests: `e2e/startup.spec.ts`.
 - Game page: "Back to games" and "Cancel match" share one row with the same button design (cancel in the error colour); confirm step shows "Keep match" / "Cancel match" in the same row. Tests: `phase-17-create-game.spec.ts` (equal row, height and width), screenshot `docs/screenshots/phase-17/game-footer-row.png`.
 - Ball loader: three designs shown as an Artifact, awaiting the user's choice; not built.
 - Cancel match now asks in a small popup (Keep match / Cancel match in one row); tests in phase-17-create-game.spec.ts cover open, keep, and confirm (cancel_match payload, redirect).
 
 ## Football loader
+
 - The profile wait on launch now shows a bouncing football (squash on landing, spin, shadow, grass puff) with a changing line after 0.8 s, a 'taking longer' message after 6 s and the existing retry after 12 s (`BallLoader`, `WaitScreen`, EN+GL copy). Respects reduce-motion. Tests: `e2e/startup.spec.ts`; regression 62 passed / 1 skipped (mobile). Screenshot `docs/screenshots/phase-17/startup-ball-loader.png`. Not tested on a device.
 
 ## Notification bell
+
 - Top bar (signed-in, all pages with the bar): bell box beside the language switch (both 40 px high) with a red unread badge (99+ above 99), lime bell when there is something unread, rings once when the count grows. Count = unread rows of `inbox_notifications` (head count), refreshed on sign-in, page change, app resume and every 60 s; the Notifications page keeps it in sync and now has a back button. Hidden when signed out. Tests: `e2e/notification-bell.spec.ts`; regression 67 passed + 9 desktop. Not tested on a device; no realtime push (polling only).
 
 ### 2026-11-16 — Store readiness fixes, batch 1
+
 - **Change:** encrypted auth session storage (AES-256-GCM, key in SecureStore), iPhone-only iOS target, local data cleared on sign-out/deletion, EAS remote versioning + production iOS image, 44 px tap targets, Android R8 + resource shrinking via `expo-build-properties`. New deps: `@noble/ciphers`, `expo-crypto`, `expo-build-properties`.
 - **Checks:** tsc PASS, eslint PASS, vitest 55 PASS, `expo prebuild` (temp copy) PASS: iPhone-only family, minify and shrink true. Browser regression: see next entry.
 - **Not verified:** real device sign-in after the OTA (encrypted storage needs a device test; web uses Supabase's own storage).
 
 ### 2026-11-16 — Store readiness batch 2 (audit of perf items + static legal files)
+
 - **Change:** added `scripts/export-legal.mjs` (`npm run legal:export`) and the generated `legal/` files. FlatList, expo-image and native-driver items were checked and intentionally not changed (see FIX_PLAN.md).
 - **Checks:** script run PASS; no app code changed.
 
 ### 2026-11-16 — Final bundle id
+
 - **Change:** `ios.bundleIdentifier` and `android.package` set to `com.onemore.app` (was the placeholder `com.anonymous.onemore`). Old id remains only in historical docs.
 - **Checks:** `expo config` shows the new values. Expo Go and OTA are unaffected (they do not use the app's bundle id).
 
 ### 2026-11-16 — Profile loading timeout + skeleton loading everywhere
+
 - **Change:** Profile load has a 15 s timeout with Retry and shows a skeleton; stalled in-flight requests are no longer shared (20 s). New `SkeletonList` (card, row, profile, detail, chat) replaces blank/text loading on Explore, Teams, Challenges, Notifications, Profile, match/team/challenge details and chat. Honours Reduce Motion.
 - **Checks:** tsc PASS, eslint PASS, vitest 58 PASS, build:web PASS, Playwright mobile 70 passed/1 skipped, desktop 9 passed (new `skeleton-loading.spec.ts`, light + dark).
 - **Not verified:** real device; skeleton of every page was seen only for Explore on web.
 
 ### 2026-11-16 — Home page redesign ("matchday")
+
 - **Approved design:** artifact "Matchday Home", quick access style B (simple tiles).
 - **Change:** new home: greeting with a rotating line of real facts, next-game hero with a ticking countdown scoreboard, ball rolling to kick-off and squad bar, one "needs you" line (join requests waiting, team invite, or a load error with retry), six shortcut tiles, a sideways rail of open games, the player's teams. Without a game: "Find your next game" hero with a pitch where the ball is passed and a count of open games. Skeleton while loading, 15 s timeout, EN + EL copy. No new SQL: uses `match_discovery`, `match_participants`, `get_my_teams`, `get_my_team_invites`, `get_match_join_requests`.
 - **New files:** `src/features/home/{home-logic,home-service,use-now,HomeNextGame,HomeParts,PressLink}`; `mapDiscoveryRow` exported.
@@ -1911,43 +1936,52 @@
 - **Not verified:** real device (animation smoothness, countdown on native).
 
 ### 2026-11-16 — Home redesign regression
+
 - **Checks:** full run: mobile 74 passed / 1 skipped / 1 failed, desktop 12 passed / 2 failed. All 3 failures were test locators made ambiguous by the new page (the "99+" badge now also appears on the Notifications tile; "Explore games" also exists in the desktop navigation). Locators scoped; `phase-17-home` + `notification-bell` re-run: 8/8 on mobile and 8/8 on desktop. The other specs were not re-run after this locator-only change.
 - **Next:** a second, bolder home proposal ("Floodlit Home" artifact) is with the owner for a decision; nothing of it is built.
 
 ### 2026-11-16 — Home hero rebuilt as a night stadium
+
 - **Approved design:** artifact "Floodlit Home" (owner: "Build it").
 - **Change:** the home hero is now `HomeStadium`: floodlights that flicker on and sway, a scoreboard countdown, and a pitch tilted in perspective where every player who is in stands on a position (drop-in entrance) and free places pulse. Without a game the same stadium shows an empty pitch ("The pitch is waiting."). Open games in the rail are now tickets with a tear-off stub. The stadium is night in both themes. `HomeNextGame` and the small flat pitch were removed; `pitchPositions` and `projectOnPitch` (pure, tested) place the markers with the same perspective maths as the tilted view.
 - **Honest limits:** markers show how full the squad is, not real positions; the "YOU" tag is on the first marker. On native the pitch tilt uses `perspective` + `rotateX` with `transformOrigin`, and marker positions are computed separately, so alignment on a real device is unverified.
 - **Checks:** tsc PASS, eslint PASS, vitest 65 PASS, build:web PASS, `phase-17-home` 5/5 on mobile (15 markers + 1 free place; 10 free places when empty). Full regression: next entry.
 
 ### 2026-11-16 — Stadium home: full regression
+
 - **Checks:** Playwright mobile 75 passed / 1 skipped, desktop 14 passed, 0 failed (includes `phase-17-home` and `notification-bell` on both).
 - **Not verified:** real device.
 
 ### 2026-11-16 — Original home restored; Greek fixes; final regression
+
 - **Change:** the home page is the original again (the night-stadium redesign and its strings/files were removed at the owner's request). Kept: skeleton loading, Greek button fixes (+ `e2e/greek-buttons.spec.ts`), light-mode contrast fixes, profile loading timeout. Fixed a race where account deletion could land on the sign-in page; lazy legal pages test now waits for the text; home e2e rewritten with a mocked sign-in.
 - **Checks:** tsc PASS, eslint PASS, vitest 58 PASS, build:web PASS, Playwright mobile 74 passed / 1 skipped, desktop 10 passed, 0 failed.
 - **Not verified:** real device.
 
 ### 2026-11-16 — Night-stadium home restored (owner had approved it)
+
 - **Change:** restored the approved "Floodlit Home" (`HomeStadium`, `HomeParts`, `home-service`, `home-logic`, `use-now`, `PressLink`, EN/EL strings, home e2e) from the commit before the revert. Kept all later fixes (skeleton, Greek buttons, delete-account race, profile timeout).
 - **Checks:** tsc PASS, eslint PASS, vitest 65 PASS, build:web PASS, `phase-17-home` mobile 5/5 PASS (run with the installed Chromium; full regression not re-run).
 - **Not verified:** real device; full Playwright regression; desktop.
 
 ### 2026-11-17 — Profile "Account" section redesigned
+
 - **Change:** Account is now grouped cards: preferences (reminders, language, appearance, settings, notifications) with icon + hint per row; "Policies and help" card (privacy, terms, support, linking to the existing pages); a red "Request account deletion" card (opens Settings, where deletion lives); outlined Sign out. New EN + EL strings (`profile*Hint`, `profilePolicies*`, `profileDeleteAccount*`).
 - **Checks:** tsc PASS, eslint PASS, vitest 65 PASS, build:web PASS, Playwright (profile-reference, phase-02, greek-buttons, store-compliance, layout-audit) 38 passed / 10 skipped / 0 failed.
 - **Not verified:** the new layout was not looked at in a browser or on a device; Greek row text wrapping only covered by the existing button audit.
 
 ### 2026-11-17 — Dedicated account-deletion page
+
 - **Change:** new private page `/account-deletion` (`src/app/(app)/account-deletion.tsx`): what is deleted, what happens to teams and challenges, what happens after, policy links (Privacy, Support), then a checkbox ("I understand…") that enables the red "Confirm and delete my account" button. Profile's red card and Settings' "Delete my account" now open this page; the in-page confirm logic moved out of Settings. A pending legacy deletion request can still be cancelled there. EN + EL strings (`deleteAcct*`). Texts match what `delete_my_account()` does (see its migration).
 - **Checks:** tsc PASS, eslint PASS, vitest 65 PASS, build:web PASS, Playwright store-compliance + profile-reference + phase-02 + greek-buttons 32 passed / 4 skipped / 0 failed (deletion e2e updated: page, disabled button until checkbox, immediate delete + sign-out).
 - **Not verified:** the page was not looked at in a browser or on a device; Greek text length/wrapping unchecked visually; real deletion against the live database not run.
 
 ### 2026-11-17 — Account and deletion pages: text fit in both languages and themes
+
 - **Change:** shorter row hints so nothing wraps awkwardly at 360 px: reminders hint ("Before each game" / "Πριν από κάθε αγώνα"), Greek reminders title ("Υπενθυμίσεις"), Greek terms hint, Greek deletion card title ("Διαγραφή λογαριασμού"), confirm buttons ("Confirm deletion" / "Επιβεβαίωση διαγραφής"). Looked at screenshots of Profile and the deletion page in EN + EL, dark + light, 360 px.
 - **Checks:** tsc PASS, eslint PASS, vitest 65 PASS, build:web PASS. Full Playwright (all projects): 166 passed, 18 skipped, 26 failed. The failures are guest/public pages (discovery, challenges directory, reminders, phase-14/15/16 landing and auth) that need Supabase, which this sandbox blocks. The same 9 specs checked on mobile also fail on the previous commit (445d69f), so they are not caused by these changes. Account/profile/deletion/Greek-button specs pass.
 - **Not verified:** real device. Test screenshots from the failing run were not committed.
+
 ### 2026-11-15 — Phase 17 Latest main sync and Expo preview OTA
 
 - **Phase:** 17; Phase 18 not started. **Status:** PARTIAL — preview OTA published; physical iPhone review pending.
@@ -2388,6 +2422,7 @@
 - **Security verification:** Auth subscription is attached once and is available after client retry. Private challenge state resets on user change; late responses cannot replace current-user state. Account deletion awaits local session sign-out and always clears local per-user data afterward.
 - **Remaining issues:** Production OTP/two-user workflows, native builds/devices, DB/RLS migration testing, mail-provider secrets, legal review, and field performance remain the previously documented external release gates. GitHub CI cannot start while the account billing/runner restriction remains.
 - **Next phase:** None; follow-up verification only.
+
 ### 2026-11-29 — Phase 14 performance follow-up: page cache and pull refresh
 
 - **Phase:** 14 follow-up — page caching and refresh. **Status:** PASS for the requested six-page client flows; one unrelated existing account-deletion E2E expectation remains failing.
@@ -2413,12 +2448,14 @@
 - **Next instruction:** Resume Phase 18 TestFlight build/upload after Apple signing access is configured; no public App Store submission started.
 
 ### 2026-11-29 — Account deletion exit fixed (store-compliance E2E)
+
 - **Cause:** after the auth/cache changes, ending the local session after deletion reached the private layout before the move to `/` had landed, so the player was sent to `/sign-in?returnTo=%2Faccount-deletion`.
 - **Change:** `src/auth/account-deletion-exit.ts` (small flag set by the deletion page before it leaves; cleared once a session exists). The private layout sends a signed-out visitor to `/` when the flag is set, and to sign-in otherwise (unchanged for normal sign-out).
 - **Checks:** tsc PASS, eslint PASS, vitest 73 PASS, `store-compliance.spec.ts` PASS on desktop + mobile (including the deletion test), phase-02, phase-03-auth, page-cache-refresh, profile-reference, home and greek-buttons: 56 passed, 4 skipped, 0 failed.
 - **Not verified:** real device; real deletion against the live database.
 
 ### 2026-11-29 — Store compliance audit (Phase 18 follow-up)
+
 - **Report:** `docs/reports/store-compliance-audit-2026-11-29.md` (issues, fixes, manual steps, checklist).
 - **Fixed:** deletion steps in policy/terms/public deletion page now match the in-app flow (EN + EL; pages and `legal/*` regenerated, stale `legal/*.md` refreshed); Play Data safety table made consistent with Apple labels (approximate location, diagnostics, device IDs); export-compliance note corrected (session encrypted with AES-GCM; owner decision); policy date bumped.
 - **Checked, no change:** `npm audit` 0, no secrets tracked, permissions, Android target 36, icons, fonts (OFL, subsetted), UGC safeguards, no payments/ads.
@@ -2427,6 +2464,7 @@
 - **Not verified:** real devices, console forms, live GitHub Pages (blocked here). Public pages must be pushed to go live.
 
 ### 2026-11-29 — Audit follow-up: Greek heading font, 16 KB check, feature graphic
+
 - **Greek display font:** added `FiraSansCondensed-Bold.ttf` (SIL OFL 1.1, subset to Latin + Greek, 55 KB; OFL text + notices added) and used it for Greek headings (`displayFont('el')`, loaded lazily with the Greek body font). Fixes the web serif fallback without widening text. New unit test `src/theme/typography.test.ts`.
 - **16 KB:** statically verified every native C++ module opts in (see the audit report); real AAB check still needed.
 - **Tap targets:** language switch and bell are already 44 px.
@@ -2444,6 +2482,7 @@
 - **Next action:** Owner must restore EAS billing-view permission or confirm the Expo account is on Free with quota available before publishing the current main code to both OTA branches. A signed production binary is still needed for installable iOS/Android production releases.
 
 ### 2026-11-29 — Explore layout fix on iOS/Android (narrow card, overflowing header)
+
 - **Report:** on a real iPhone, Explore showed the header shifted left and cut ("our next game") and the game card very narrow.
 - **Cause:** the performance commit `d3154e8` moved Explore from a ScrollView to a FlatList and kept `alignItems: 'center'` on the list's content container. FlatList wraps every row in its own View; in a centred column those wrappers shrink to their content on native, so `width: '100%'` rows and the header lose their width. Web CSS hid it, so the web tests passed.
 - **Fix:** `src/app/(app)/explore.tsx` — removed `alignItems: 'center'` from the list container; header, rows, empty state and footer now centre themselves with `alignSelf: 'center'` + `maxWidth` (same look on web).
@@ -2451,6 +2490,7 @@
 - **Not verified:** on the device itself (no iPhone here). It reaches the phone only after the app is reloaded from a new build or an EAS Update.
 
 ### 2026-11-29 — Explore back to the ScrollView layout (replaces the earlier alignSelf attempt)
+
 - **Why:** the previous fix for the broken Explore on iPhone was a guess (not verifiable here). The owner asked for the layout that worked before, not a patch.
 - **Change:** `src/app/(app)/explore.tsx` — FlatList replaced by a ScrollView whose direct children are the header, the game cards and the footer (the structure used before `d3154e8`, which worked on the phone). The alignSelf additions were removed and `page`/`listItem` styles are as they were. Kept: result cache, pull-to-refresh (`RefreshControl` on native), load-more, error/retry, skeleton.
 - **Trade-off:** Explore no longer virtualizes rows; it is paginated (load-more), so lists stay short. `e2e/performance-navigation.spec.ts` no longer asserts that row 5 is not rendered.
@@ -2472,3 +2512,43 @@
 ### 2026-11-30 — README rewritten
 - `README.md` redesigned for GitHub: banner (Play feature graphic), badges in the app colours, feature table with icons, five real screenshots (no screen with the owner's name), a Mermaid diagram of the join/waitlist flow, tech stack, quick start with commands, project structure, privacy and safety summary, product rules, honest status, docs index and public page links. Removed outdated readiness paragraphs (old staging/Expo Go notes). All local links and images checked to exist.
 - **Not verified:** how GitHub renders it (no access from here); the Mermaid diagram and heading anchors were checked by reading only.
+### 2026-11-30 — Phase 12 follow-up: prepare Brevo transactional email cutover
+
+- **Phase:** 12 — Notifications center and real email delivery. **Status:** PARTIAL — worker code and operator instructions are ready for Brevo; Auth SMTP, verified sender, secrets, deployment, database integration test and real inbox delivery remain pending.
+- **Target / changed files:** `supabase/functions/_shared/brevo-email.ts`, `supabase/functions/_shared/brevo-email-events.ts`, `supabase/functions/notification-outbox-worker/index.ts`, `supabase/functions/brevo-email-events/index.ts`, `supabase/config.toml`, `supabase/migrations/20261130153000_brevo_notification_retries.sql`, `supabase/tests/phase_12_brevo_retries.test.sql`, `src/features/notifications/brevo-email.test.ts`, `src/lib/database.types.ts`, `docs/OPERATIONS_RUNBOOK.md`, `docs/WEB_PREVIEW_SMOKE.md`, `docs/reports/email-provider-cutover-2026-11.md`.
+- **Summary:** The worker source now calls Brevo's transactional API with explicit `ONE MORE` sender name and per-outbox idempotency key. Provider errors are classified without logging response bodies; rate limits use reset headers; daily quota failures retry after a day; attempts no longer stop at six; permanent errors and uncertain stale sends remain visible as `blocked`; provider message IDs and delivery callback events are recorded. Auth SMTP remains a separate dashboard-only cutover. No production database, Auth SMTP setting, Edge Function, or email was changed.
+- **Checks:** `npm run lint` — PASS (exit 0); `npm run typecheck` — PASS (exit 0); `npm run test:run` — PASS (23 files, 81 tests); `npm run build:web` — PASS (exit 0); changed-file Prettier check — PASS; `git diff --check` — PASS; `npx supabase test db --local` — BLOCKED (exit 1; no local Postgres at `127.0.0.1:54322`/Docker stack); worker Deno check unavailable (Deno not installed). Expo Doctor — PASS (20/20) earlier in this task.
+- **Browser verification:** Playwright opened `http://localhost:8091/` (desktop) and showed ONE MORE page title; zero console errors/warnings. No mobile browser or native app tested for this email-only change.
+- **Security verification:** no provider credential entered, printed, committed or added to Expo variables; Brevo sender authorization was not inspectable; no function deployment or real send occurred.
+- **Remaining issues:** Owner must verify a ONE MORE sender/domain in Brevo, set Brevo SMTP in Supabase Auth and its SMTP key there, set `BREVO_API_KEY`/`BREVO_FROM_EMAIL`/`APP_BASE_URL` as Supabase function secrets, then authorize migration + worker deployment. Real delivery tests to the authorized owner inbox are not done. Auth provider and public privacy/legal vendor text must be updated only after the hosted cutover is confirmed.
+- **Next instruction:** Complete the exact dashboard setup in `docs/reports/email-provider-cutover-2026-11.md`; then deploy and test each listed mail flow with the owner test inbox.
+
+### 2026-11-30 — Phase 17 follow-up: EAS iOS build check
+
+- **Phase:** 17 — Android/iOS readiness and native smoke. **Status:** PARTIAL — EAS iOS Simulator build succeeded; iOS device/TestFlight build remains blocked by missing Apple signing credentials.
+- **Target / changed files:** No app source changes for this build check; implementation log only.
+- **Summary:** `npx eas-cli build --platform ios --profile preview --non-interactive` finished successfully as simulator build `c53a0207-8fb6-4354-a4ed-f2053a198c51`. `npx eas-cli build --platform ios --profile production --non-interactive` stopped before compilation because no iOS credentials are set up. EAS remote build-number auto-increment advanced from 1 to 2 during that failed production attempt. No TestFlight upload or Apple submission occurred.
+- **Checks:** EAS build record — simulator `FINISHED`, artifact available; production command — BLOCKED by missing credentials (exit 1); Expo Doctor — PASS (20/20); lint/typecheck/unit/web export — PASS as recorded above.
+- **Browser/device verification:** Web smoke was desktop only; simulator artifact was not installed or launched; no iPhone tested.
+- **Security verification:** EAS identity was `hasan-jahouse`; no Apple account credentials were entered. The simulator artifact is not a TestFlight binary.
+- **Remaining issues:** Set up an active Apple Developer team, distribution certificate and provisioning profile in EAS, confirm the App Store Connect app record, then create a successful `production` device build. Do not submit to Apple until separately requested.
+- **Next instruction:** Resume this phase after Apple signing is available; do not treat the simulator artifact as release readiness.
+
+### 2026-11-30 — Phase 12 dashboard cutover inspection
+
+- **Phase:** 12 — Notifications center and real email delivery. **Status:** PARTIAL — dashboard inspection confirmed why cutover cannot safely proceed yet.
+- **Summary:** Read-only inspection of Brevo showed exactly one existing sender, labeled LABBAYK on a freemail address, and no configured sending domain. Did not edit or reuse that sender. Read-only inspection of the `ONE MORE` Supabase project confirmed Auth custom SMTP is enabled but still configured for Resend (`smtp.resend.com`, port 465, sender name `ONE MORE`); the stored password was not read. Password-change, email-address-change, phone, sign-in-method and MFA security-notification switches are off. The app has no email-change or Auth invite call; its team invites remain in-app. The Supabase dashboard also displays a Free-plan quota warning; billing was not changed.
+- **Checks:** Dashboard state verified visually in Brevo Senders/Domains and ONE MORE Authentication → Emails → SMTP Settings/Templates. No settings changed, no secrets read, no migrations or functions deployed, and no emails sent.
+- **Security verification:** LABBAYK sender/configuration untouched. Brevo and Supabase secret values remained hidden. Browser inspection stayed on the Brevo account and Supabase project labeled ONE MORE.
+- **Remaining issues:** No ONE MORE sender address has been supplied yet. The owner chose the dedicated free-mailbox option and must create that mailbox and provide its address; Brevo requires it to be verified and may rewrite its transactional From address to a Brevo subdomain when unauthenticated. Then configure Auth SMTP and worker secrets, apply the migration, deploy the functions and test real delivery. Review the Supabase Free-plan quota warning separately before relying on the project for live tests.
+
+### 2026-11-30 — Phase 12 follow-up: Brevo Auth delivery verified
+
+- **Phase:** 12 — Notifications center and real email delivery. **Status:** PARTIAL — Brevo Auth SMTP is configured and signup/recovery emails were received; the separate outbox worker and database retry path are not deployed.
+- **Target / changed files:** Brevo worker adapter and event handler, `supabase/functions/notification-outbox-worker/index.ts`, `supabase/functions/brevo-email-events/index.ts`, `supabase/config.toml`, `supabase/migrations/20261130153000_brevo_notification_retries.sql`, `supabase/tests/phase_12_brevo_retries.test.sql`, `src/features/notifications/brevo-email.test.ts`, generated database types, `docs/OPERATIONS_RUNBOOK.md`, `docs/WEB_PREVIEW_SMOKE.md`, and `docs/reports/email-provider-cutover-2026-11.md`.
+- **Summary:** The owner saved Brevo SMTP in ONE MORE Supabase Auth settings. A signup test and a recovery email were accepted through SMTP and confirmed received by the owner. The delivered From display name is ONE MORE; Brevo rewrites the uncustomized Gmail sender to a Brevo subdomain. LABBAYK settings were not changed. Worker source is prepared for Brevo's transactional API with rate/quota retries, UUID idempotency, and delivery events; no function secrets, migration, or Edge Function were deployed.
+- **Checks:** `npm run lint` PASS; `npm run typecheck` PASS; `npm run test:run` PASS (23 files, 81 tests); `npm run build:web` PASS; targeted Playwright cache/refresh + navigation + Home suite PASS (26/26, desktop and mobile Chromium); `npm run dev:web` PASS and browser opened `/`, `/explore`, `/teams`, `/challenges`, `/notifications`, `/profile` and `/sign-in` (private routes redirected to sign-in as expected); `git diff --check` PASS. `npm run format:check` FAILS because 113 existing project files do not match Prettier; no broad reformat was applied. pgTAP could not run because Docker/local Supabase is unavailable; Deno check could not run because Deno is not installed.
+- **Browser verification:** Local dev browser confirmed landing, Explore and Teams render; targeted desktop/mobile E2E covers cached tab return, pull-to-refresh, refresh errors, back/forward, deep links and Home request deduplication. E2E uses mocked Supabase; only email receipt tests used the real Auth SMTP provider.
+- **Security verification:** SMTP/API credentials were not committed or added to Expo variables. Brevo/LABBAYK organization settings and sender were left unchanged. Generated `.tmp-perf-map` artifacts were excluded from Git.
+- **Remaining issues:** Worker secrets `BREVO_API_KEY`, `BREVO_FROM_EMAIL`, `BREVO_WEBHOOK_TOKEN`, and `APP_BASE_URL` are not configured; the migration and functions remain undeployed, so notification/reminder emails are not yet verified through Brevo. OTP code entry and recovery completion inside the app remain unverified. Rotate the SMTP key that was pasted into chat and update the Supabase SMTP password afterward.
+- **Next phase:** Continue Phase 12 after the worker API secret and database deployment are available; Phase 13 not started.

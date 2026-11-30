@@ -5,10 +5,10 @@ Status: staging is deployed through Expo Hosting under the owner's `hasan-jahous
 ## Prepare the owner's Expo project
 
 1. Expo account/project linking is complete with `npx eas-cli@latest init`; project ID is recorded in `app.json`.
-2. The Expo `preview` environment has `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for the staging project. These values are intentionally public; never add a Supabase service-role key, SMTP password, or Resend API key to Expo Hosting.
+2. The Expo `preview` environment has `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for the staging project. These values are intentionally public; never add a Supabase service-role key, SMTP password, or Brevo key to Expo Hosting.
 3. `npm run build:web` and `npx eas-cli deploy --environment preview --alias staging --export-dir dist --non-interactive` completed successfully on 2026-11-29. The alias and deployment URLs above are available; use the unique deployment URL for rollback evidence.
-4. Supabase Auth URL Configuration now uses the verified HTTPS alias as the Site URL and allows the alias's nested return paths plus the app's `one-more://` native scheme. Resend accepted the SMTP connection and delivered a test message to the verified account owner's mailbox; a live signup confirmation email arrived, but app-side OTP completion remains unverified because the connected mail tool redacts codes. The current `onboarding@resend.dev` sender is owner-test-only; verify a custom domain before general-recipient use.
-5. Store Resend API key, verified sender address, and app base URL in Supabase Edge Function secrets only. The notification worker currently returns `503 mail_provider_not_configured` until these are configured.
+4. Supabase Auth URL Configuration uses the verified HTTPS alias as the Site URL and allows the alias's nested return paths plus the app's `one-more://` native scheme. ONE MORE Auth SMTP now uses Brevo, and signup/recovery test messages were received. App-side OTP completion is still unverified; see `reports/email-provider-cutover-2026-11.md`.
+5. The worker source now requires a Brevo API key and a verified ONE MORE sender address in Supabase Edge Function secrets. The remote worker is not updated until those secrets exist and it is redeployed. Keep provider keys out of Expo Hosting; see the [operations runbook](OPERATIONS_RUNBOOK.md).
 
 ## Local production-mode check
 

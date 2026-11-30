@@ -717,9 +717,11 @@ export type Database = {
         Row: {
           created_at: string;
           email_attempts: number;
+          email_delivery_status: string | null;
           email_error_code: string | null;
           email_last_attempt_at: string | null;
           email_next_attempt_at: string;
+          email_provider_message_id: string | null;
           email_sent_at: string | null;
           email_status: string;
           event_type: string;
@@ -734,9 +736,11 @@ export type Database = {
         Insert: {
           created_at?: string;
           email_attempts?: number;
+          email_delivery_status?: string | null;
           email_error_code?: string | null;
           email_last_attempt_at?: string | null;
           email_next_attempt_at?: string;
+          email_provider_message_id?: string | null;
           email_sent_at?: string | null;
           email_status?: string;
           event_type: string;
@@ -751,9 +755,11 @@ export type Database = {
         Update: {
           created_at?: string;
           email_attempts?: number;
+          email_delivery_status?: string | null;
           email_error_code?: string | null;
           email_last_attempt_at?: string | null;
           email_next_attempt_at?: string;
+          email_provider_message_id?: string | null;
           email_sent_at?: string | null;
           email_status?: string;
           event_type?: string;
@@ -1346,7 +1352,21 @@ export type Database = {
       };
       decline_waitlist_offer: { Args: { p_offer_id: string }; Returns: string };
       finish_notification_email: {
-        Args: { p_error_code?: string; p_outbox_id: string; p_status: string };
+        Args: {
+          p_error_code?: string;
+          p_outbox_id: string;
+          p_provider_message_id?: string;
+          p_retry_after_seconds?: number;
+          p_status: string;
+        };
+        Returns: boolean;
+      };
+      record_notification_email_event: {
+        Args: {
+          p_delivery_status: string;
+          p_outbox_id: string;
+          p_provider_message_id?: string;
+        };
         Returns: boolean;
       };
       get_match_chat_access: { Args: { p_match_id: string }; Returns: boolean };

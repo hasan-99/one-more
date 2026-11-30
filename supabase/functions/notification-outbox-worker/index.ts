@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
+import { sendBrevoEmail } from '../_shared/brevo-email.ts';
 
 type EventType =
   | 'match_join_requested'
@@ -209,11 +210,10 @@ Deno.serve(async (request) => {
   } catch {
     return json({ error: 'invalid_payload' }, 400);
   }
-  const resendKey = Deno.env.get('RESEND_API_KEY');
-  const from = Deno.env.get('RESEND_FROM_EMAIL');
+  const brevoKey = Deno.env.get('BREVO_API_KEY');
+  const fromEmail = Deno.env.get('BREVO_FROM_EMAIL');
   const appBaseUrl = Deno.env.get('APP_BASE_URL');
-  if (!resendKey || !from || !appBaseUrl)
-    return json({ error: 'mail_provider_not_configured' }, 503);
+  if (!brevoKey || !fromEmail || !appBaseUrl) return json({ error: 'brevo_not_configured' }, 503);
   let baseUrl: URL;
   try {
     baseUrl = new URL(appBaseUrl);
@@ -223,13 +223,23 @@ Deno.serve(async (request) => {
   if (!['https:', 'http:'].includes(baseUrl.protocol))
     return json({ error: 'app_base_url_invalid' }, 500);
 
+  // Brevo idempotency keys expire after 30 minutes. Do not automatically resend
+  // a row left processing for 10 minutes: its prior send outcome may be unknown.
+  const staleProcessingBefore = new Date(Date.now() - 10 * 60_000).toISOString();
+  const { data: uncertainRows, error: staleProcessingError } = await admin
+    .from('notification_outbox')
+    .update({ email_status: 'blocked', email_error_code: 'delivery_outcome_unknown' })
+    .eq('email_status', 'processing')
+    .lt('email_last_attempt_at', staleProcessingBefore)
+    .select('id');
+  if (staleProcessingError) return json({ error: 'stale_delivery_recovery_failed' }, 500);
+
   const { data: candidates, error: candidateError } = outboxId
     ? { data: [{ id: outboxId }], error: null }
     : await admin
         .from('notification_outbox')
         .select('id')
         .in('email_status', ['pending', 'failed'])
-        .lt('email_attempts', 6)
         .lte('email_next_attempt_at', new Date().toISOString())
         .order('created_at', { ascending: true })
         .limit(20);
@@ -239,6 +249,7 @@ Deno.serve(async (request) => {
   let sent = 0;
   let suppressed = 0;
   let retried = 0;
+  let blocked = 0;
   for (const candidate of candidates) {
     const { data: claimed, error: claimError } = await admin.rpc('claim_notification_outbox', {
       p_outbox_id: candidate.id,
@@ -253,17 +264,26 @@ Deno.serve(async (request) => {
     } | null;
     if (!row) continue;
 
-    const finish = async (status: 'sent' | 'suppressed' | 'failed', errorCode: string | null) => {
+    const finish = async (
+      status: 'sent' | 'suppressed' | 'failed' | 'blocked',
+      errorCode: string | null,
+      retryAfterSeconds: number | null = null,
+      providerMessageId: string | null = null,
+    ) => {
       const result = await admin.rpc('finish_notification_email', {
         p_outbox_id: row.id,
         p_status: status,
         p_error_code: errorCode,
+        p_retry_after_seconds: retryAfterSeconds,
+        p_provider_message_id: providerMessageId,
       });
-      return result.error;
+      return !result.error && result.data === true;
     };
-    const fail = async (errorCode: string) => {
-      await finish('failed', errorCode);
+    const fail = async (errorCode: string, retryAfterSeconds: number | null = null) => {
+      const recorded = await finish('failed', errorCode, retryAfterSeconds);
+      if (!recorded) return false;
       retried += 1;
+      return true;
     };
 
     if (row.event_type === 'match_reminder_24h' || row.event_type === 'match_reminder_2h') {
@@ -294,7 +314,8 @@ Deno.serve(async (request) => {
         new Date(match.starts_at).getTime() - expectedOffset * 60_000 ===
           new Date(reminder.scheduled_for).getTime();
       if (!reminderStillValid) {
-        if (await finish('suppressed', null)) return json({ error: 'delivery_record_failed' }, 500);
+        if (!(await finish('suppressed', null)))
+          return json({ error: 'delivery_record_failed' }, 500);
         suppressed += 1;
         continue;
       }
@@ -306,7 +327,8 @@ Deno.serve(async (request) => {
       .eq('user_id', row.recipient_id)
       .maybeSingle();
     if (preferenceError) {
-      await fail('preference_lookup_failed');
+      if (!(await fail('preference_lookup_failed')))
+        return json({ error: 'delivery_record_failed' }, 500);
       continue;
     }
     const category = row.event_type.startsWith('chat_')
@@ -321,7 +343,8 @@ Deno.serve(async (request) => {
           ? preferences?.discovery_email_enabled === true
           : preferences?.transactional_email_enabled === true;
     if (!enabled) {
-      if (await finish('suppressed', null)) return json({ error: 'delivery_record_failed' }, 500);
+      if (!(await finish('suppressed', null)))
+        return json({ error: 'delivery_record_failed' }, 500);
       suppressed += 1;
       continue;
     }
@@ -331,7 +354,8 @@ Deno.serve(async (request) => {
     );
     const recipientEmail = userResult.user?.email;
     if (userError || !recipientEmail) {
-      await fail('recipient_email_unavailable');
+      if (!(await fail('recipient_email_unavailable')))
+        return json({ error: 'delivery_record_failed' }, 500);
       continue;
     }
     const [{ data: profile }, { data: inboxRow }] = await Promise.all([
@@ -341,44 +365,43 @@ Deno.serve(async (request) => {
     const locale = profile?.language === 'el' ? 'el' : 'en';
     const template = templates[row.event_type as EventType];
     if (!template) {
-      await fail('unsupported_event_type');
+      if (!(await fail('unsupported_event_type')))
+        return json({ error: 'delivery_record_failed' }, 500);
       continue;
     }
     const link = new URL(inboxRow?.href ?? '/notifications', baseUrl).toString();
     const subject = template[locale].subject;
     const body = template[locale].body;
     const html = `<!doctype html><html lang="${locale}"><body style="font-family:Arial,sans-serif;color:#17211b"><main style="max-width:560px;margin:32px auto;padding:24px;border:1px solid #d8e2d4;border-radius:16px"><p style="font-weight:700;color:#477000">ONE MORE</p><h1 style="font-size:22px">${subject}</h1><p>${body}</p><p><a href="${link}" style="display:inline-block;padding:12px 18px;background:#c7ff35;color:#17211b;text-decoration:none;border-radius:10px">${locale === 'el' ? 'Άνοιγμα ONE MORE' : 'Open ONE MORE'}</a></p></main></body></html>`;
-    let mailResponse: Response;
-    try {
-      mailResponse = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          authorization: `Bearer ${resendKey}`,
-          'content-type': 'application/json',
-          'idempotency-key': `one-more-${row.id}`,
-        },
-        body: JSON.stringify({
-          from,
-          to: [recipientEmail],
-          subject,
-          html,
-          text: `${body}\n\n${link}`,
-        }),
-      });
-    } catch {
-      await fail('provider_network_error');
+    const result = await sendBrevoEmail({
+      apiKey: brevoKey,
+      fromEmail,
+      toEmail: recipientEmail,
+      subject,
+      htmlContent: html,
+      textContent: `${body}\n\n${link}`,
+      idempotencyKey: row.id,
+    });
+    if (result.kind === 'retry') {
+      if (!(await fail(result.errorCode, result.retryAfterSeconds)))
+        return json({ error: 'delivery_record_failed' }, 500);
       continue;
     }
-    if (!mailResponse.ok) {
-      const providerError =
-        mailResponse.status === 429
-          ? 'provider_rate_limited'
-          : `provider_http_${mailResponse.status}`;
-      await fail(providerError);
+    if (result.kind === 'blocked') {
+      if (!(await finish('blocked', result.errorCode)))
+        return json({ error: 'delivery_record_failed' }, 500);
+      blocked += 1;
       continue;
     }
-    if (await finish('sent', null)) return json({ error: 'delivery_record_failed' }, 500);
+    if (!(await finish('sent', null, null, result.messageId)))
+      return json({ error: 'delivery_record_failed' }, 500);
     sent += 1;
   }
-  return json({ status: 'processed', sent, suppressed, retried });
+  return json({
+    status: 'processed',
+    sent,
+    suppressed,
+    retried,
+    blocked: blocked + (uncertainRows?.length ?? 0),
+  });
 });
