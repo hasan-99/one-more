@@ -9,6 +9,12 @@ Taken by the owner on a real iPhone running the app (2026-11-30), then prepared 
 - `android/` holds the same eight screens at **1080 x 2160** for Google Play (the longest side may not exceed twice the shortest, so the screen is fitted to the height and the sides are padded with the screen's own background colour).
 - The original uploads are **not** stored in the repository (two of them contained the call and contact details).
 
+## Two versions of each set
+
+- **Plain** (`ios-6.9/`, `android/`): the real captures with a clean status bar. Eight screens.
+- **Captioned** (`ios-6.9-captioned/` 1290 x 2796, `android-captioned/` 1080 x 2160): the same real screen inside a rounded frame under a short headline, in the app's own fonts and colours (background `#0C1210`, lime `#CFFF4A`, text `#F2F5EC`). Seven screens (the player-card setup screen is left out so the name is shown less often). Headlines only describe features that exist: Home next game, Explore without an account, create a game, players and price, teams and challenges, player card, in-app game reminders (there is no push notification, so no headline says "push").
+- Use **one** set per store listing. Recommended: the captioned one. The captions are English; the Greek listing should use the same images until Greek captures are retaken.
+
 ## Order (upload in this order)
 
 | #   | File                     | Screen                            |
