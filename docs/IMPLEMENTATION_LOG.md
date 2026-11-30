@@ -2465,3 +2465,6 @@
 
 ### 2026-11-30 — Feature graphic uses the exact app colours
 - The Play feature graphic drafts (EN + EL) used approximate colours (`#D6FF40` / `#050807`). Regenerated with the app's theme tokens: background `#0C1210`, lime `#CFFF4A`, text `#F2F5EC`, secondary `#B9C4B4`, glow `#16241C`.
+
+### 2026-11-30 — Captioned store screenshots
+- Added `docs/store/screenshots/ios-6.9-captioned/` (7 x 1290x2796) and `android-captioned/` (7 x 1080x2160): the cleaned real screens in a rounded frame with a short headline and sub line, using the app's theme colours and fonts. Captions only mention existing features (no push claim). README updated.
