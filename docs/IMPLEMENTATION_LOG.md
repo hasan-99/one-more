@@ -2462,3 +2462,6 @@
 - **Processing:** source captures were 1186x2576; scaled to the App Store 6.9" size. The status bar was rebuilt (originals showed a phone call, a contact's initials, mute icon); app content untouched. Originals are not stored (repo is public).
 - **Left out:** Greek Home (toast + cut-off text), Home scrolled, Explore with 0 games.
 - **Open:** owner to decide on real name shown in 3 screens and the odd test data in the Explore card; Greek screenshots to be retaken after the phone gets the latest build.
+
+### 2026-11-30 — Feature graphic uses the exact app colours
+- The Play feature graphic drafts (EN + EL) used approximate colours (`#D6FF40` / `#050807`). Regenerated with the app's theme tokens: background `#0C1210`, lime `#CFFF4A`, text `#F2F5EC`, secondary `#B9C4B4`, glow `#16241C`.
