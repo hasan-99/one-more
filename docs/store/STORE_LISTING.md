@@ -46,6 +46,6 @@ Privacy: `https://hasan-99.github.io/one-more/privacy/` · Support: `https://has
 
 ## Assets (what must still be produced)
 
-- Screenshots: capture from a **real device or simulator** with the demo account (phone sizes: iPhone 6.9" and 6.5", Android 1080x1920+). The files in `docs/screenshots/` come from automated tests with mocked data and must **not** be used for the stores.
+- Screenshots: eight real iPhone captures are prepared in `docs/store/screenshots/` (`ios-6.9/` at 1290x2796 and `android/` at 1080x2160; see its README). Capture from a **real device or simulator** with the demo account (phone sizes: iPhone 6.9" and 6.5", Android 1080x1920+). The files in `docs/screenshots/` come from automated tests with mocked data and must **not** be used for the stores.
 - Icon: `assets/images/icon.png` (1024x1024, opaque), adaptive icon `assets/images/adaptive-icon.png` (foreground, background `#050807`).
 - Feature graphic (Play, 1024x500): draft in `docs/store/assets/play-feature-graphic-1024x500-en.png` and `-el.png` (logo, brand colours, fonts; owner to approve or replace).

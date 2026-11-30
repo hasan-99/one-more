@@ -123,7 +123,7 @@ No in-app purchases, ads or tracking. No device location permission is used. The
 
 ### 1.8 Screenshots
 
-Take them from the **real release build** with the demo account (iPhone 6.9" and 6.5"). Do not use `docs/screenshots/`.
+Eight prepared real-device screenshots are in `docs/store/screenshots/ios-6.9/` (1290x2796, upload in the order of the README). Do not use `docs/screenshots/` (mocked).
 
 ---
 
@@ -143,7 +143,7 @@ Take them from the **real release build** with the demo account (iPhone 6.9" and
 | Privacy policy             | `https://hasan-99.github.io/one-more/privacy/`                                     |
 | Feature graphic            | `docs/store/assets/play-feature-graphic-1024x500-en.png` (and `-el.png` for Greek) |
 | App icon 512x512           | export from `assets/images/icon.png` (opaque)                                      |
-| Screenshots                | from the real release build, phone, at least 1080x1920                             |
+| Screenshots                | `docs/store/screenshots/android/` (1080x2160, at least 2)                          |
 
 ### 2.2 App content
 

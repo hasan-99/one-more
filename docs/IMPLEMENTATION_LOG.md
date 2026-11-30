@@ -2456,3 +2456,9 @@
 - **Trade-off:** Explore no longer virtualizes rows; it is paginated (load-more), so lists stay short. `e2e/performance-navigation.spec.ts` no longer asserts that row 5 is not rendered.
 - **Checks:** tsc PASS, eslint PASS; zz screenshots at 390/1440 identical to before; Explore, cache/refresh, navigation, layout-audit, Greek-button, skeleton specs 31 passed / 9 skipped / 0 failed.
 - **Not verified:** on a physical device. Needs a reload / new EAS Update to reach the phone.
+
+### 2026-11-30 — Real iPhone store screenshots prepared
+- **Added:** `docs/store/screenshots/` — 8 real-device screens as `ios-6.9/` (1290x2796 PNG) and `android/` (1080x2160 PNG) with a README (order, what was changed, what was left out).
+- **Processing:** source captures were 1186x2576; scaled to the App Store 6.9" size. The status bar was rebuilt (originals showed a phone call, a contact's initials, mute icon); app content untouched. Originals are not stored (repo is public).
+- **Left out:** Greek Home (toast + cut-off text), Home scrolled, Explore with 0 games.
+- **Open:** owner to decide on real name shown in 3 screens and the odd test data in the Explore card; Greek screenshots to be retaken after the phone gets the latest build.
