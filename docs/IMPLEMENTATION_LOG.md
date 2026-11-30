@@ -2468,3 +2468,7 @@
 
 ### 2026-11-30 — Captioned store screenshots
 - Added `docs/store/screenshots/ios-6.9-captioned/` (7 x 1290x2796) and `android-captioned/` (7 x 1080x2160): the cleaned real screens in a rounded frame with a short headline and sub line, using the app's theme colours and fonts. Captions only mention existing features (no push claim). README updated.
+
+### 2026-11-30 — README rewritten
+- `README.md` redesigned for GitHub: banner (Play feature graphic), badges in the app colours, feature table with icons, five real screenshots (no screen with the owner's name), a Mermaid diagram of the join/waitlist flow, tech stack, quick start with commands, project structure, privacy and safety summary, product rules, honest status, docs index and public page links. Removed outdated readiness paragraphs (old staging/Expo Go notes). All local links and images checked to exist.
+- **Not verified:** how GitHub renders it (no access from here); the Mermaid diagram and heading anchors were checked by reading only.
