@@ -9,7 +9,7 @@
 - Historical iOS Simulator build: <https://expo.dev/accounts/hasan-jahouse/projects/one-more/builds/c197b894-d75a-44d0-bad5-c0eba8e34d31>. It has not been launched in a simulator or on an iPhone because this Windows host has no macOS/Xcode runtime, and the artifact is expired.
 - Physical iPhone build: NOT BUILT; the iOS Simulator artifact cannot install on a real iPhone. EAS reports `No Apple teams found for account hasan-jahouse`; the interactive development build also stops until an Apple Developer account is connected and an iPhone is provisioned.
 - Expo Simulators cloud session: BLOCKED; `eas simulator:availability --json` returned `available: false` for `hasan-jahouse`. Do not call `simulator:start` until Expo enables access.
-- Auth email delivery: Resend accepted SMTP and a signup confirmation email arrived at the verified owner mailbox. The connected mail tool redacted the OTP, so app-side verification and native OTP are still NOT TESTED.
+- Auth email delivery: Brevo SMTP delivered signup and recovery test emails to the authorized inbox. App-side OTP entry/recovery completion and native OTP are still NOT TESTED.
 - Native push: NOT CONFIGURED and therefore not in the smoke scope.
 
 Both preview builds currently use the temporary identifier `com.anonymous.onemore`; choose the permanent Android application ID and iOS bundle ID before a store release. The iOS config declares `ITSAppUsesNonExemptEncryption: false` for standard/exempt encryption only. No final logo or store assets were introduced.

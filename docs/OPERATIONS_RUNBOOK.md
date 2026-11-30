@@ -115,7 +115,7 @@ V1 records a venue and manual booking status/reference. It does not contact venu
 ## Known issues before beta
 
 - Guest Expo Hosting preview is available at [one-more--staging.expo.app](https://one-more--staging.expo.app); the current deployment and smoke evidence are in [`WEB_PREVIEW_SMOKE.md`](WEB_PREVIEW_SMOKE.md). The preview is not production/beta approved.
-- Email provider cutover is prepared but not complete: Auth SMTP must be switched in the Supabase dashboard, the ONE MORE sender must be approved in Brevo, and new worker secrets must be set before deployment. Historical Resend delivery is not evidence of Brevo delivery. See `reports/email-provider-cutover-2026-11.md` for per-flow status and exact owner actions.
+- Supabase Auth SMTP now uses Brevo; signup and recovery test emails were received. The separate notification worker still needs Brevo API secrets, the retry migration and Edge Function deployment before notification/reminder delivery can be verified. See `reports/email-provider-cutover-2026-11.md` for per-flow status.
 - Full authenticated two-user browser acceptance has not been run; disposable test identities are unavailable. Local Postgres/pgTAP checks also need Docker. The pending FK-index migration must wait for reconciliation of the 48/52 local/hosted migration timestamp differences.
 - No current installable Android/iOS build is available: the latest Android production build is canceled and its earlier preview expired; the latest iOS build errored during configuration resolution and its older simulator preview expired. No physical Android/iOS device smoke is recorded.
 - No real device OTP end-to-end, production backup/restore rehearsal or true concurrent load stress run.

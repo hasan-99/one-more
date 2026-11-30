@@ -93,7 +93,7 @@ flowchart LR
 | 📱 **App** | [Expo](https://expo.dev) SDK 58 · React Native 0.88 · React 19 · [Expo Router](https://docs.expo.dev/router/introduction/) · one codebase for **iOS, Android and web** |
 | 🧠 **Language** | TypeScript (strict) |
 | 🗄️ **Backend** | [Supabase](https://supabase.com): Postgres with Row Level Security, Auth (email + password, one-time codes), Edge Functions |
-| ✉️ **Email** | Resend (notification emails, through an Edge Function and the outbox table) |
+| ✉️ **Email** | Brevo SMTP for Supabase Auth; notification-worker migration is prepared but not deployed |
 | 🚚 **Delivery** | EAS Build and EAS Update (OTA) |
 | 🧪 **Tests** | Vitest (unit) · Playwright (end-to-end, desktop and mobile) · SQL tests for the database |
 | 🎨 **Design** | Barlow / Barlow Condensed, Inter and Fira Sans Condensed (all SIL OFL) · lime `#CFFF4A` on `#0C1210` |
@@ -109,7 +109,7 @@ npm install
 cp .env.example .env.local      # on Windows PowerShell: Copy-Item .env.example .env.local
 ```
 
-Fill in `.env.local`. The URL and the publishable key are public by design; **never** put a service-role key, database password, SMTP password or Resend key in an `EXPO_PUBLIC_*` variable.
+Fill in `.env.local`. The URL and the publishable key are public by design; **never** put a service-role key, database password, SMTP password or Brevo key in an `EXPO_PUBLIC_*` variable.
 
 ```dotenv
 EXPO_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
